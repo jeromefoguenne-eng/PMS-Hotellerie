@@ -6,6 +6,7 @@ import type {
   RoomType,
   TelemetryEvent,
 } from '../types/pms';
+import { addDays, getTodayDateStr } from '../lib/format';
 
 export function buildRooms(totalRooms: number, floors: number, currency: CurrencyCode): Room[] {
   const types: RoomType[] = ['Simple', 'Double', 'Triple', 'Standard', 'Supérieure', 'Deluxe', 'Silver', 'Gold', 'Suite'];
@@ -66,7 +67,7 @@ export function buildRooms(totalRooms: number, floors: number, currency: Currenc
 }
 
 export function createCotonouProject(id = 'proj-cotonou-1'): HotelProject {
-  const today = '2026-11-25';
+  const today = getTodayDateStr();
   const rooms = buildRooms(12, 2, 'FCFA');
   rooms[0].status = 'occupied'; // 101
   rooms[1].status = 'occupied'; // 102
@@ -188,8 +189,8 @@ export function createCotonouProject(id = 'proj-cotonou-1'): HotelProject {
         guestId: 'g-1',
         roomId: 'room-101',
         roomType: 'Standard',
-        checkIn: '2026-11-23',
-        checkOut: '2026-11-26',
+        checkIn: addDays(today, -2),
+        checkOut: addDays(today, 1),
         adults: 1,
         children: 0,
         ratePlanId: 'rp-corp',
@@ -207,8 +208,8 @@ export function createCotonouProject(id = 'proj-cotonou-1'): HotelProject {
         guestId: 'g-2',
         roomId: 'room-102',
         roomType: 'Standard',
-        checkIn: '2026-11-24',
-        checkOut: '2026-11-25',
+        checkIn: addDays(today, -1),
+        checkOut: today,
         adults: 1,
         children: 0,
         ratePlanId: 'rp-public',
@@ -226,8 +227,8 @@ export function createCotonouProject(id = 'proj-cotonou-1'): HotelProject {
         guestId: 'g-3',
         roomId: 'room-103',
         roomType: 'Supérieure',
-        checkIn: '2026-11-25',
-        checkOut: '2026-11-28',
+        checkIn: today,
+        checkOut: addDays(today, 3),
         adults: 1,
         children: 0,
         ratePlanId: 'rp-corp',
@@ -245,8 +246,8 @@ export function createCotonouProject(id = 'proj-cotonou-1'): HotelProject {
         guestId: 'g-4',
         roomId: 'room-106',
         roomType: 'Standard',
-        checkIn: '2026-11-25',
-        checkOut: '2026-11-27',
+        checkIn: today,
+        checkOut: addDays(today, 2),
         adults: 2,
         children: 0,
         ratePlanId: 'rp-public',
@@ -264,8 +265,8 @@ export function createCotonouProject(id = 'proj-cotonou-1'): HotelProject {
         guestId: 'g-1',
         roomId: 'room-105',
         roomType: 'Suite',
-        checkIn: '2026-11-24',
-        checkOut: '2026-11-27',
+        checkIn: addDays(today, -1),
+        checkOut: addDays(today, 2),
         adults: 2,
         children: 0,
         ratePlanId: 'rp-corp',

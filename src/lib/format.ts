@@ -1,6 +1,10 @@
 import type { CurrencyCode } from '../types/pms';
 import { sanitizeCsvCell } from './security';
 
+export function getTodayDateStr(): string {
+  return new Date().toLocaleDateString('en-CA');
+}
+
 export function formatMoney(amount: number, currency: CurrencyCode): string {
   const rounded = Math.round(amount);
   if (currency === 'FCFA') return `${rounded.toLocaleString('fr-FR')} FCFA`;

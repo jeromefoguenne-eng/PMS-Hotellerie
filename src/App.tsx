@@ -66,7 +66,7 @@ import {
 } from './lib/storage';
 import { pullStateFromSupabase, pushStateToSupabase } from './lib/supabaseSync';
 import { buildRooms, createCotonouProject } from './data/seedData';
-import { addDays, diffNights } from './lib/format';
+import { addDays, diffNights, getTodayDateStr } from './lib/format';
 import { hashPassword, validatePasswordStrength } from './lib/security';
 import { PEDAGOGICAL_SCENARIOS } from './data/pedagogyData';
 import { OpenHotelPmsLogo } from './components/OpenHotelPmsLogo';
@@ -167,6 +167,15 @@ export function App() {
     accessibleProjects.find((p) => p.id === currentMember?.activeProjectId) ||
     accessibleProjects[0] ||
     null;
+
+  // Auto-sync date to real today when project date is behind today (unless user advanced it)
+  useEffect(() => {
+    if (!activeProject) return;
+    const realToday = getTodayDateStr();
+    if (activeProject.simulatedDate < realToday) {
+      updateActiveProject((p) => ({ ...p, simulatedDate: realToday }));
+    }
+  }, [activeProject?.id]);
 
   const isProjectOwner = Boolean(
     currentMember && activeProject && currentMember.projects.some((p) => p.id === activeProject.id)
@@ -936,10 +945,15 @@ export function App() {
             <span>{lastSavedTime}</span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+          <button
+            type="button"
+            onClick={() => updateActiveProject((p) => ({ ...p, simulatedDate: getTodayDateStr() }))}
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 font-semibold transition"
+            title="Cliquer pour synchroniser sur la date réelle du jour"
+          >
             <Clock className="w-3.5 h-3.5 text-indigo-600" />
             <span>{activeProject.simulatedDate}</span>
-          </div>
+          </button>
 
           <button
             onClick={handleRunNightAudit}
