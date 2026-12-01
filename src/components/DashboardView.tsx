@@ -63,7 +63,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header Banner Mews-style */}
+      {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
@@ -74,8 +74,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           <p className="text-sm text-slate-500 mt-0.5">
             {lang === 'fr'
-              ? `Centre de commande Mews-style • ${config.totalRooms} chambres configurées • Devise : ${config.currency}`
-              : `Mews-style Command Center • ${config.totalRooms} rooms • Currency: ${config.currency}`}
+              ? `Centre de commande • ${config.totalRooms} chambres configurées • Devise : ${config.currency}`
+              : `Command Center • ${config.totalRooms} rooms • Currency: ${config.currency}`}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -156,7 +156,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* Mews Task Feed & Operational Grid */}
+      {/* Task Feed & Operational Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Arrivals & Departures Feed */}
         <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
@@ -298,10 +298,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* 7-Day Occupancy Forecast Chart (Mews Home style) */}
+      {/* 7-Day Occupancy Forecast Chart */}
       <OccupancyLineChart
         title={lang === 'fr' ? 'Prévision d’occupation sur 7 jours (%)' : '7-Day Occupancy Forecast (%)'}
-        subtitle={lang === 'fr' ? 'Vue rapide style Mews Operations' : 'Mews Operations quick forecast'}
+        subtitle={lang === 'fr' ? 'Prévision rapide sur 7 jours' : '7-day quick forecast'}
         data={dayAnalytics.map((d) => ({
           label: d.label,
           rate: d.occupancyRate,

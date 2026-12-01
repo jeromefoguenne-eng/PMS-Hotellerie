@@ -1,22 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette claire, vive et moderne : Bleu Cobalt Vif + Turquoise Éclatant + Corail/Ambre */
-  --color-indigo-50: #EFF6FF;
-  --color-indigo-100: #DBEAFE;
-  --color-indigo-200: #BFDBFE;
-  --color-indigo-300: #93C5FD;
-  --color-indigo-400: #38BDF8;
-  --color-indigo-500: #3B82F6;
-  --color-indigo-600: #2563EB;
-  --color-indigo-700: #1D4ED8;
-  --color-indigo-800: #1E40AF;
-  --color-indigo-900: #1E3A8A;
+  /* Palette officielle extraite du nouveau Logo OpenHotelPMS.jpg :
+     Dominante Blanc Pur + Cyan Turquoise (#0891B2 / #06B6D4) + Corail (#F97316) + Pétrole (#0F2942) */
+  --color-indigo-50: #ECFEFF;
+  --color-indigo-100: #CFFAFE;
+  --color-indigo-200: #A5F3FC;
+  --color-indigo-300: #67E8F9;
+  --color-indigo-400: #22D3EE;
+  --color-indigo-500: #06B6D4;
+  --color-indigo-600: #0891B2;
+  --color-indigo-700: #0E7490;
+  --color-indigo-800: #155E75;
+  --color-indigo-900: #0F2942;
 
   --color-emerald-400: #34D399;
   --color-emerald-500: #10B981;
   --color-emerald-600: #059669;
   --color-emerald-700: #047857;
+
+  --color-amber-50: #FFF7ED;
+  --color-amber-100: #FFEDD5;
+  --color-amber-200: #FED7AA;
+  --color-amber-400: #FB923C;
+  --color-amber-500: #F97316;
+  --color-amber-600: #EA580C;
+  --color-amber-700: #C2410C;
 }
 
 @layer base {
@@ -25,7 +34,7 @@
   }
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #F8FAFC;
+    background-color: #FFFFFF;
   }
   h1, h2, h3, h4, .font-heading {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
@@ -36,20 +45,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Light Frosted Glassmorphism & Vivid Mesh */
+/* White-dominant Frosted Glassmorphism + Subtle Cyan/Coral Ambient Mesh */
 .glass-card {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
 }
 
 .mesh-bg {
-  background-color: #F8FAFC;
+  background-color: #FFFFFF;
   background-image:
-    radial-gradient(at 8% 8%, rgba(59, 130, 246, 0.14) 0px, transparent 50%),
-    radial-gradient(at 92% 12%, rgba(16, 185, 129, 0.14) 0px, transparent 48%),
-    radial-gradient(at 50% 88%, rgba(245, 158, 11, 0.10) 0px, transparent 50%);
+    radial-gradient(at 8% 8%, rgba(6, 182, 212, 0.10) 0px, transparent 50%),
+    radial-gradient(at 92% 12%, rgba(249, 115, 22, 0.09) 0px, transparent 48%),
+    radial-gradient(at 50% 92%, rgba(14, 116, 144, 0.07) 0px, transparent 50%);
 }
 
 @media print {

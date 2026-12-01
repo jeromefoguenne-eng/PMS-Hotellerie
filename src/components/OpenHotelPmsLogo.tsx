@@ -1,5 +1,5 @@
 import React from 'react';
-import logoImg from '../assets/logo-openhotelpms.png';
+import logoImg from '../assets/logo-openhotelpms.jpg';
 
 interface LogoProps {
   size?: 'sm' | 'md' | 'lg';

@@ -191,12 +191,12 @@ export const TimelinePlanningView: React.FC<TimelinePlanningViewProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Mews-Style Timeline Toolbar */}
+      {/* Timeline Toolbar */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <Calendar className="w-4 h-4 text-indigo-600" />
-            {lang === 'fr' ? 'Timeline (Style Mews)' : 'Mews Timeline'}
+            {lang === 'fr' ? 'Timeline & Planning' : 'Timeline & Planning'}
           </h2>
 
           {/* Date Navigation */}
@@ -279,7 +279,7 @@ export const TimelinePlanningView: React.FC<TimelinePlanningViewProps> = ({
         </div>
       </div>
 
-      {/* Unassigned Reservations Strip (Mews style) */}
+      {/* Unassigned Reservations Strip */}
       {unassigned.length > 0 && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center gap-2 text-xs">
           <span className="font-bold text-amber-900 flex items-center gap-1">
@@ -309,7 +309,7 @@ export const TimelinePlanningView: React.FC<TimelinePlanningViewProps> = ({
           <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-500" /> Hors service</span>
           <span className="flex items-center gap-1.5"><span className="w-3 h-2.5 rounded bg-indigo-600" /> Séjour en cours</span>
         </div>
-        <span className="text-slate-400 italic">Astuce Mews : glissez-déposez une barre de réservation pour changer de chambre</span>
+        <span className="text-slate-400 italic">Astuce : glissez-déposez une barre de réservation pour changer de chambre</span>
       </div>
 
       {/* Collapsible Category Timeline Grid */}

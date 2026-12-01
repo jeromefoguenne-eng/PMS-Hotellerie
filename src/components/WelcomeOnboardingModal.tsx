@@ -56,7 +56,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
               <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
                 <div className="font-bold text-emerald-900 text-sm flex items-center gap-2">
                   <CalendarRange className="w-4 h-4 text-emerald-600" />
-                  2. Piloter au quotidien (Style Mews)
+                  2. Piloter au quotidien
                 </div>
                 <p className="leading-relaxed text-slate-600">
                   Utilisez la <strong>Timeline</strong> (glisser-déposer des réservations), le <strong>CRM Clients</strong> (préférences, plaintes), la <strong>Facturation scindée & PDF</strong>, le module <strong>Gouvernante</strong> et le <strong>POS / Stocks</strong>.

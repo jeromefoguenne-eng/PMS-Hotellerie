@@ -30,7 +30,7 @@ export const GuestPortalModal: React.FC<GuestPortalModalProps> = ({
           <div className="flex items-center gap-2">
             <Smartphone className="w-5 h-5 text-emerald-400" />
             <div>
-              <div className="font-bold text-sm">Mews Guest Portal — Check-in en ligne</div>
+              <div className="font-bold text-sm">Portail Client — Check-in en ligne</div>
               <div className="text-[11px] text-slate-400">{project.config.hotelName}</div>
             </div>
           </div>

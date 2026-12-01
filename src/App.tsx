@@ -653,7 +653,16 @@ export function App() {
       prev.map((m) => {
         if (m.id !== currentMember.id) return m;
         const remaining = m.projects.filter((p) => p.id !== projectId);
-        if (remaining.length === 0) return m;
+        if (remaining.length === 0) {
+          const fallback = createCotonouProject(`proj-${Date.now()}`);
+          fallback.name = 'Nouvel Hôtel';
+          fallback.config.hotelName = 'Nouvel Hôtel';
+          return {
+            ...m,
+            projects: [fallback],
+            activeProjectId: fallback.id,
+          };
+        }
         return {
           ...m,
           projects: remaining,
@@ -756,9 +765,9 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col mesh-bg text-slate-900">
-      {/* MEWS-STYLE GLASSMORPHIC TOP COMMAND BAR (64px) */}
-      <header className="no-print h-16 bg-white/75 backdrop-blur-xl border-b border-white/60 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-40 shadow-xs">
-        {/* Left: Hamburger + Brand + Property Switcher (Mews signature) */}
+      {/* GLASSMORPHIC TOP COMMAND BAR (64px) */}
+      <header className="no-print h-16 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-40 shadow-2xs">
+        {/* Left: Hamburger + Brand + Property Switcher */}
         <div className="flex items-center gap-3">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -787,7 +796,7 @@ export function App() {
           </select>
         </div>
 
-        {/* Center: Mews Global Commander Search (Ctrl+K) */}
+        {/* Center: Global Commander Search (Ctrl+K) */}
         <div className="relative flex-1 max-w-md hidden md:block">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2" />
           <input
@@ -830,7 +839,7 @@ export function App() {
             <button
               onClick={() => setShowGuestPortal(true)}
               className="hidden sm:flex px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold items-center gap-1"
-              title="Simuler le portail Client Online Check-in (Mews Guest Portal)"
+              title="Simuler le portail Client Online Check-in"
             >
               <Smartphone className="w-3.5 h-3.5" />
               <span className="hidden xl:inline">Guest Portal</span>
@@ -1213,7 +1222,7 @@ export function App() {
         />
       )}
 
-      {/* Mews Guest Portal / Online Check-in Simulator */}
+      {/* Guest Portal / Online Check-in Simulator */}
       {showGuestPortal && (
         <GuestPortalModal
           project={activeProject}
@@ -1239,7 +1248,7 @@ export function App() {
         />
       )}
 
-      {/* Mews Smart Detail Slide-Out Drawer */}
+      {/* Smart Detail Slide-Out Drawer */}
       {selectedResId && (
         <ReservationDrawer
           project={activeProject}

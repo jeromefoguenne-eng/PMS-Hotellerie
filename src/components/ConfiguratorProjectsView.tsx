@@ -193,7 +193,7 @@ export const ConfiguratorProjectsView: React.FC<ConfiguratorProjectsViewProps> =
                   >
                     <Download className="w-3.5 h-3.5" /> Exporter JSON
                   </button>
-                  {projects.length > 1 && (
+                  {
                     <button
                       onClick={() => {
                         if (window.confirm(`Supprimer définitivement le projet "${p.name}" ?`)) {
@@ -204,7 +204,7 @@ export const ConfiguratorProjectsView: React.FC<ConfiguratorProjectsViewProps> =
                     >
                       <Trash2 className="w-3.5 h-3.5" /> Supprimer
                     </button>
-                  )}
+                  }
                 </div>
               </div>
             );
@@ -442,7 +442,7 @@ export const ConfiguratorProjectsView: React.FC<ConfiguratorProjectsViewProps> =
               { key: 'barAndFood', label: 'Bar & Restauration à portée' },
               { key: 'minibar', label: 'Minibar en chambre' },
               { key: 'breakfastIncluded', label: 'Petit-déjeuner inclus' },
-              { key: 'onlineCheckIn', label: 'Check-in en ligne (style Mews)' },
+              { key: 'onlineCheckIn', label: 'Check-in en ligne (Portail Client)' },
               { key: 'spa', label: 'Spa & Bien-être' },
               { key: 'parking', label: 'Parking payant' },
               { key: 'inventory', label: 'Gestion des stocks' },
