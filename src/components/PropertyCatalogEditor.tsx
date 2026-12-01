@@ -183,9 +183,14 @@ export const PropertyCatalogEditor: React.FC<PropertyCatalogEditorProps> = ({
                               onChange={(e) => updateRoom(rm.id, { type: e.target.value as RoomType })}
                               className="px-2 py-1 border rounded bg-white"
                             >
+                              <option value="Simple">Simple</option>
+                              <option value="Double">Double</option>
+                              <option value="Triple">Triple</option>
                               <option value="Standard">Standard</option>
                               <option value="Supérieure">Supérieure</option>
                               <option value="Deluxe">Deluxe</option>
+                              <option value="Silver">Silver</option>
+                              <option value="Gold">Gold</option>
                               <option value="Suite">Suite</option>
                               <option value="Familiale">Familiale</option>
                             </select>
@@ -334,11 +339,16 @@ export const PropertyCatalogEditor: React.FC<PropertyCatalogEditorProps> = ({
               <div>
                 <label className="font-semibold text-slate-600">Service</label>
                 <select value={mCat} onChange={(e) => setMCat(e.target.value as CatalogItem['category'])} className="w-full mt-1 px-2.5 py-1.5 border rounded-lg bg-white">
-                  <option value="bar">Bar</option>
+                  <option value="bar">Bar / Boissons</option>
                   <option value="room_service">Room Service</option>
+                  <option value="in_room">En chambre</option>
                   <option value="minibar">Minibar</option>
+                  <option value="spa">Spa</option>
+                  <option value="massage">Massage</option>
+                  <option value="care">Soins & Crèmes</option>
                   <option value="linen">Linge</option>
                   <option value="amenities">Accueil</option>
+                  <option value="custom">Personnalisé</option>
                 </select>
               </div>
               <div>

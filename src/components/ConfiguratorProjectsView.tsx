@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Sliders, FolderKanban, Plus, Copy, Download, Upload, RotateCcw, Check, Sparkles, Trash2 } from 'lucide-react';
-import type { CatalogItem, CurrencyCode, HotelConfig, HotelProject, Language, PaymentMethod, Room, ServicePackage } from '../types/pms';
+import type { CatalogItem, CurrencyCode, HotelConfig, HotelProject, Language, PaymentMethod, Room, RoomType, ServicePackage } from '../types/pms';
 import { downloadJSON } from '../lib/format';
 import { parseSafeImportedProject } from '../lib/security';
 import { PropertyCatalogEditor } from './PropertyCatalogEditor';
@@ -14,7 +14,7 @@ interface ConfiguratorProjectsViewProps {
   onUpdateRooms: (rooms: Room[]) => void;
   onUpdateCatalog: (catalog: CatalogItem[]) => void;
   onSwitchProject: (projectId: string) => void;
-  onCreateConfiguredProject: (config: HotelConfig) => void;
+  onCreateConfiguredProject: (config: HotelConfig, roomBreakdown?: Partial<Record<RoomType, number>>) => void;
   onDuplicateProject: (projectId: string) => void;
   onDeleteProject: (projectId: string) => void;
   onImportProject: (proj: HotelProject) => void;
@@ -47,6 +47,14 @@ export const ConfiguratorProjectsView: React.FC<ConfiguratorProjectsViewProps> =
   const [wizCountry, setWizCountry] = useState('Bénin');
   const [wizCurrency, setWizCurrency] = useState<CurrencyCode>('FCFA');
   const [wizRooms, setWizRooms] = useState(12);
+  const [wizBreakdown, setWizBreakdown] = useState<Partial<Record<RoomType, number>>>({
+    Simple: 2,
+    Double: 4,
+    Triple: 2,
+    Silver: 2,
+    Gold: 1,
+    Suite: 1,
+  });
   const [wizFloors, setWizFloors] = useState(2);
   const [wizStars, setWizStars] = useState(3);
   const [wizRoomService, setWizRoomService] = useState(true);
@@ -68,13 +76,15 @@ export const ConfiguratorProjectsView: React.FC<ConfiguratorProjectsViewProps> =
   const handleLaunchWizardProject = (e: React.FormEvent) => {
     e.preventDefault();
     if (!wizName.trim()) return;
+    const totalFromBreakdown = Object.values(wizBreakdown).reduce((s, n) => s + (n || 0), 0);
+    const finalTotal = totalFromBreakdown > 0 ? totalFromBreakdown : wizRooms;
     const fullConfig: HotelConfig = {
       ...project.config,
       hotelName: wizName.trim(),
       city: wizCity.trim() || 'Cotonou',
       country: wizCountry.trim() || 'Bénin',
       currency: wizCurrency,
-      totalRooms: wizRooms,
+      totalRooms: finalTotal,
       floors: wizFloors,
       categoryStars: wizStars,
       modules: {
@@ -97,7 +107,7 @@ export const ConfiguratorProjectsView: React.FC<ConfiguratorProjectsViewProps> =
         cancellationPolicy: wizCancel,
       },
     };
-    onCreateConfiguredProject(fullConfig);
+    onCreateConfiguredProject(fullConfig, wizBreakdown);
     setShowWizard(false);
     setWizStep(1);
     setWizName('');
@@ -269,6 +279,33 @@ export const ConfiguratorProjectsView: React.FC<ConfiguratorProjectsViewProps> =
                         ))}
                       </select>
                     </div>
+                  </div>
+                  <div className="pt-2 border-t">
+                    <div className="font-semibold text-slate-700 mb-1.5">
+                      Répartition des chambres (Total : {Object.values(wizBreakdown).reduce((s, n) => s + (n || 0), 0)})
+                    </div>
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                      {(['Simple', 'Double', 'Triple', 'Silver', 'Gold', 'Suite'] as RoomType[]).map((rt) => (
+                        <div key={rt}>
+                          <label className="text-[10px] font-semibold text-slate-500">{rt}</label>
+                          <input
+                            type="number"
+                            min={0}
+                            max={50}
+                            value={wizBreakdown[rt] ?? 0}
+                            onChange={(e) => {
+                              const next = { ...wizBreakdown, [rt]: Math.max(0, Number(e.target.value)) };
+                              setWizBreakdown(next);
+                              setWizRooms(Object.values(next).reduce((s, n) => s + (n || 0), 0) || 1);
+                            }}
+                            className="w-full px-2 py-1 border rounded text-center font-semibold"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-1.5">
+                      Le CRM Clients et le catalogue POS démarrent vierges sur un nouveau projet.
+                    </p>
                   </div>
                 </div>
               )}

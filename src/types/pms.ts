@@ -2,7 +2,17 @@ export type Language = 'fr' | 'en';
 export type UserRole = 'member' | 'teacher' | 'admin';
 export type CurrencyCode = 'FCFA' | 'EUR' | 'USD' | 'GBP' | 'CHF' | 'MAD';
 export type RoomStatus = 'available' | 'occupied' | 'dirty' | 'cleaning' | 'inspected' | 'out_of_order';
-export type RoomType = 'Standard' | 'Supérieure' | 'Deluxe' | 'Suite' | 'Familiale';
+export type RoomType =
+  | 'Simple'
+  | 'Double'
+  | 'Triple'
+  | 'Standard'
+  | 'Supérieure'
+  | 'Deluxe'
+  | 'Silver'
+  | 'Gold'
+  | 'Suite'
+  | 'Familiale';
 export type ReservationStatus = 'confirmed' | 'waitlist' | 'checked_in' | 'checked_out' | 'cancelled' | 'no_show';
 export type SalesChannel = 'Direct' | 'Téléphone' | 'OTA' | 'Agence' | 'Entreprise';
 export type PaymentMethod = 'cash' | 'card' | 'transfer' | 'mobile_money' | 'voucher' | 'room_charge';
@@ -185,7 +195,18 @@ export interface Folio {
 export interface CatalogItem {
   id: string;
   name: string;
-  category: 'bar' | 'room_service' | 'minibar' | 'linen' | 'amenities' | 'cleaning';
+  category:
+    | 'bar'
+    | 'room_service'
+    | 'minibar'
+    | 'in_room'
+    | 'spa'
+    | 'massage'
+    | 'care'
+    | 'linen'
+    | 'amenities'
+    | 'cleaning'
+    | 'custom';
   unitPrice: number;
   unitCost: number;
   stockQty: number;
@@ -252,6 +273,16 @@ export interface ProjectActionLog {
   details: string;
 }
 
+export interface StaffMember {
+  id: string;
+  name: string;
+  email?: string;
+  department: 'housekeeping' | 'reception' | 'spa' | 'fb' | 'accounting' | 'manager';
+  hasAccount: boolean;
+  permissions: string[];
+  addedAt: string;
+}
+
 export interface HotelProject {
   id: string;
   name: string;
@@ -271,6 +302,7 @@ export interface HotelProject {
   nightAudits: NightAuditLog[];
   pedagogy: PedagogicalProgress;
   collaborators?: ProjectCollaborator[];
+  staff?: StaffMember[];
   actionLog?: ProjectActionLog[];
 }
 

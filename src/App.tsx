@@ -44,7 +44,9 @@ import type {
   Reservation,
   Room,
   RoomStatus,
+  RoomType,
   SiteVisitEvent,
+  StaffMember,
   TelemetryEvent,
   UserRole,
 } from './types/pms';
@@ -81,6 +83,7 @@ import { AuditLogTeamView, ROLE_DEFAULT_PERMISSIONS } from './components/AuditLo
 import { GuestCrmView } from './components/GuestCrmView';
 import { GuestPortalModal } from './components/GuestPortalModal';
 import { WelcomeOnboardingModal } from './components/WelcomeOnboardingModal';
+import { StaffManagementView } from './components/StaffManagementView';
 
 export function App() {
   const [lang, setLang] = useState<Language>('fr');
@@ -597,13 +600,56 @@ export function App() {
     );
   };
 
-  const handleCreateConfiguredProject = (config: HotelConfig) => {
+  const handleCreateConfiguredProject = (
+    config: HotelConfig,
+    roomBreakdown?: Partial<Record<RoomType, number>>
+  ) => {
     const np = createCotonouProject(`proj-${Date.now()}`);
     np.name = config.hotelName;
     np.config = config;
-    np.rooms = buildRooms(config.totalRooms, config.floors, config.currency);
+
+    if (roomBreakdown && Object.values(roomBreakdown).some((n) => (n || 0) > 0)) {
+      const built: Room[] = [];
+      let idx = 0;
+      const rates = config.currency === 'FCFA'
+        ? { Simple: 35000, Double: 50000, Triple: 65000, Standard: 45000, Supérieure: 65000, Deluxe: 85000, Silver: 75000, Gold: 110000, Suite: 135000, Familiale: 95000 }
+        : { Simple: 75, Double: 105, Triple: 135, Standard: 95, Supérieure: 130, Deluxe: 175, Silver: 150, Gold: 220, Suite: 280, Familiale: 195 };
+      for (const [typeKey, count] of Object.entries(roomBreakdown)) {
+        const rt = typeKey as RoomType;
+        for (let c = 0; c < (count || 0); c++) {
+          idx += 1;
+          const floor = Math.min(config.floors, Math.ceil(idx / Math.max(1, Math.ceil(config.totalRooms / config.floors))));
+          const num = `${floor}${String(idx).padStart(2, '0')}`;
+          built.push({
+            id: `room-${Date.now()}-${idx}`,
+            number: num,
+            floor,
+            type: rt,
+            baseRate: rates[rt] || 50000,
+            maxGuests: rt === 'Triple' ? 3 : rt === 'Simple' ? 1 : rt === 'Suite' ? 4 : 2,
+            singleBeds: rt === 'Simple' ? 1 : rt === 'Triple' ? 1 : 0,
+            doubleBeds: rt === 'Simple' ? 0 : 1,
+            amenities: ['Douche', 'Climatisation', 'Wi-Fi'],
+            status: 'available',
+          });
+        }
+      }
+      np.rooms = built;
+      np.config.totalRooms = built.length;
+    } else {
+      np.rooms = buildRooms(config.totalRooms, config.floors, config.currency);
+    }
+
+    // New projects start with empty CRM & empty POS catalog so the user builds their own
+    np.guests = [];
+    np.catalog = [];
     np.reservations = [];
     np.folios = [];
+    np.staff = [];
+    np.collaborators = [];
+    np.maintenanceTickets = [];
+    np.lostAndFound = [];
+    np.nightAudits = [];
     np.actionLog = [
       {
         id: `act-${Date.now()}`,
@@ -612,7 +658,7 @@ export function App() {
         actorEmail: currentMember.email,
         category: 'config',
         action: 'Création & paramétrage initial du projet',
-        details: `${config.hotelName} • ${config.totalRooms} chambres • ${config.currency}`,
+        details: `${config.hotelName} • ${np.rooms.length} chambres • ${config.currency}`,
       },
     ];
     setMembers((prev) =>
@@ -620,7 +666,7 @@ export function App() {
         m.id === currentMember.id ? { ...m, projects: [np, ...m.projects], activeProjectId: np.id } : m
       )
     );
-    trackEvent('project_created', `Nouvel hôtel configuré : ${config.hotelName} (${config.totalRooms} ch.)`);
+    trackEvent('project_created', `Nouvel hôtel configuré : ${config.hotelName} (${np.rooms.length} ch.)`);
   };
 
   const handleDuplicateProject = (projectId: string) => {
@@ -774,6 +820,7 @@ export function App() {
       items: [
         { id: 'configurator', label: 'Marketplace / Modules', icon: Sliders },
         { id: 'projects', label: t.projects, icon: FolderKanban },
+        ...(isProjectOwner ? [{ id: 'staff', label: 'Gestion du Personnel', icon: Users }] : []),
         { id: 'auditLog', label: 'Historique Actions', icon: History },
       ],
     },
@@ -1092,10 +1139,24 @@ export function App() {
                 project={activeProject}
                 lang={lang}
                 onUpdateRoomStatus={handleUpdateRoomStatus}
+                onUpdateRoomDetails={(roomId, patch) =>
+                  updateActiveProject((p) => ({
+                    ...p,
+                    rooms: p.rooms.map((r) => (r.id === roomId ? { ...r, ...patch } : r)),
+                    actionLog: logAction(p, 'housekeeping', `Modification chambre ${roomId}`, JSON.stringify(patch)),
+                  }))
+                }
                 onAddMaintenanceTicket={handleAddMaintenanceTicket}
                 onResolveTicket={handleResolveTicket}
                 onSellCatalogItemToRoom={handleSellCatalogItem}
                 onRestockItem={handleRestockItem}
+                onUpdateCatalog={(catalog: CatalogItem[]) =>
+                  updateActiveProject((p) => ({
+                    ...p,
+                    catalog,
+                    actionLog: logAction(p, 'inventory', 'Mise à jour POS / Catalogue', `${catalog.length} articles`),
+                  }))
+                }
               />
             )}
             {(activeTab === 'configurator' || activeTab === 'projects') && (
@@ -1174,6 +1235,68 @@ export function App() {
                 activeProject={activeProject}
                 allProjects={currentMember.projects}
                 lang={lang}
+              />
+            )}
+            {activeTab === 'staff' && (
+              <StaffManagementView
+                project={activeProject}
+                lang={lang}
+                isOwner={isProjectOwner}
+                onAddStaff={async (staffData, initialPassword) => {
+                  const staffId = `st-${Date.now()}`;
+                  if (staffData.hasAccount && staffData.email) {
+                    const err = await handleEnrollCollaborator({
+                      name: staffData.name,
+                      email: staffData.email,
+                      role:
+                        staffData.department === 'housekeeping'
+                          ? 'housekeeping'
+                          : staffData.department === 'accounting'
+                          ? 'accounting'
+                          : staffData.department === 'manager'
+                          ? 'manager'
+                          : 'reception',
+                      permissions: staffData.permissions,
+                      initialPassword,
+                    });
+                    if (err) return err;
+                  }
+                  const newStaff: StaffMember = {
+                    ...staffData,
+                    id: staffId,
+                    addedAt: new Date().toISOString(),
+                  };
+                  updateActiveProject((p) => ({
+                    ...p,
+                    staff: [...(p.staff || []), newStaff],
+                    actionLog: logAction(p, 'team', 'Ajout personnel', `${newStaff.name} (${newStaff.department})`),
+                  }));
+                  return null;
+                }}
+                onUpdateStaffPermissions={(staffId, permissions) => {
+                  const target = (activeProject.staff || []).find((s) => s.id === staffId);
+                  updateActiveProject((p) => ({
+                    ...p,
+                    staff: (p.staff || []).map((s) => (s.id === staffId ? { ...s, permissions } : s)),
+                    collaborators: target?.email
+                      ? (p.collaborators || []).map((c) =>
+                          c.email.toLowerCase() === target.email?.toLowerCase() ? { ...c, permissions } : c
+                        )
+                      : p.collaborators,
+                    actionLog: logAction(p, 'team', 'Mise à jour accès personnel', `${target?.name || staffId}`),
+                  }));
+                }}
+                onDeleteStaff={(staffId) => {
+                  const target = (activeProject.staff || []).find((s) => s.id === staffId);
+                  updateActiveProject((p) => ({
+                    ...p,
+                    staff: (p.staff || []).filter((s) => s.id !== staffId),
+                    collaborators: target?.email
+                      ? (p.collaborators || []).filter((c) => c.email.toLowerCase() !== target.email?.toLowerCase())
+                      : p.collaborators,
+                    actionLog: logAction(p, 'team', 'Suppression personnel', `${target?.name || staffId}`),
+                  }));
+                }}
               />
             )}
             {activeTab === 'auditLog' && (

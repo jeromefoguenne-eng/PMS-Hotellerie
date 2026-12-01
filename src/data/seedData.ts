@@ -8,18 +8,28 @@ import type {
 } from '../types/pms';
 
 export function buildRooms(totalRooms: number, floors: number, currency: CurrencyCode): Room[] {
-  const types: RoomType[] = ['Standard', 'Standard', 'Supérieure', 'Deluxe', 'Suite'];
+  const types: RoomType[] = ['Simple', 'Double', 'Triple', 'Standard', 'Supérieure', 'Deluxe', 'Silver', 'Gold', 'Suite'];
   const baseRatesFCFA: Record<RoomType, number> = {
+    Simple: 35000,
+    Double: 50000,
+    Triple: 65000,
     Standard: 45000,
     Supérieure: 65000,
     Deluxe: 85000,
+    Silver: 75000,
+    Gold: 110000,
     Suite: 135000,
     Familiale: 95000,
   };
   const baseRatesEUR: Record<RoomType, number> = {
+    Simple: 75,
+    Double: 105,
+    Triple: 135,
     Standard: 95,
     Supérieure: 130,
     Deluxe: 175,
+    Silver: 150,
+    Gold: 220,
     Suite: 280,
     Familiale: 195,
   };
@@ -369,6 +379,11 @@ export function createCotonouProject(id = 'proj-cotonou-1'): HotelProject {
     collaborators: [
       { email: 'reception@lepalmier.bj', name: 'Nadège T. (Réception)', role: 'reception', addedAt: '2026-11-20T09:00:00Z' },
       { email: 'gouvernante@lepalmier.bj', name: 'Amina K. (Gouvernante)', role: 'housekeeping', addedAt: '2026-11-20T09:00:00Z' },
+    ],
+    staff: [
+      { id: 'st-1', name: 'Amina K.', department: 'housekeeping', hasAccount: true, email: 'gouvernante@lepalmier.bj', permissions: ['dashboard', 'housekeeping'], addedAt: '2026-11-20T09:00:00Z' },
+      { id: 'st-2', name: 'Clarisse D.', department: 'housekeeping', hasAccount: false, permissions: [], addedAt: '2026-11-20T09:00:00Z' },
+      { id: 'st-3', name: 'Nadège T.', department: 'reception', hasAccount: true, email: 'reception@lepalmier.bj', permissions: ['dashboard', 'planning', 'frontDesk', 'crm', 'billing', 'inventory'], addedAt: '2026-11-20T09:00:00Z' },
     ],
     actionLog: [
       {
