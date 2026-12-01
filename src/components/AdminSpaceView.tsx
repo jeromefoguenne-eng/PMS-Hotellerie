@@ -45,6 +45,7 @@ export const AdminSpaceView: React.FC<AdminSpaceViewProps> = ({
   const [granularity, setGranularity] = useState<TimeGranularity>('day');
   const [filterMemberId, setFilterMemberId] = useState<string>('ALL');
   const [emailsCopied, setEmailsCopied] = useState(false);
+  const [adminTab, setAdminTab] = useState<'stats' | 'members' | 'emails' | 'activity'>('stats');
 
   const analytics = useMemo(
     () => computeAdminAnalytics(members, telemetry, granularity, filterMemberId),
@@ -228,7 +229,37 @@ export const AdminSpaceView: React.FC<AdminSpaceViewProps> = ({
         </div>
       </div>
 
-      {/* Global Aggregated KPIs + Site Visits */}
+      {/* Admin Sub-Navigation Tabs */}
+      <div className="flex flex-wrap gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-xs text-xs font-semibold">
+        {[
+          { id: 'stats', label: 'Statistiques & Graphiques', icon: Eye },
+          { id: 'members', label: `Membres & Droits (${members.length})`, icon: Users },
+          { id: 'emails', label: 'E-mails & Contacts', icon: Mail },
+          { id: 'activity', label: 'Activité & Cloud Sync', icon: Database },
+        ].map((t) => {
+          const Icon = t.icon;
+          const active = adminTab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setAdminTab(t.id as 'stats' | 'members' | 'emails' | 'activity')}
+              className={`px-4 py-2 rounded-lg flex items-center gap-2 transition ${
+                active
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {adminTab === 'stats' && (
+        <>
+          {/* Global Aggregated KPIs + Site Visits */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
           <div className="text-xs text-slate-500 font-semibold flex items-center justify-between">
@@ -298,16 +329,18 @@ export const AdminSpaceView: React.FC<AdminSpaceViewProps> = ({
           }))}
         />
 
-        <SimpleBarChart
-          title="Comparatif des réservations par Membre"
-          subtitle="Volume de réservations par compte inscrit"
-          color="#0D9488"
-          data={memberComparisonData}
-        />
-      </div>
+          <SimpleBarChart
+            title="Comparatif des réservations par Membre"
+            subtitle="Volume de réservations par compte inscrit"
+            color="#0D9488"
+            data={memberComparisonData}
+          />
+        </div>
+        </>
+      )}
 
-      {/* Members Management Table (Roles, Suspend, Delete) */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+      {adminTab === 'members' && (
+        <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="px-5 py-3.5 border-b flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
             <Users className="w-4 h-4 text-indigo-600" />
@@ -403,8 +436,10 @@ export const AdminSpaceView: React.FC<AdminSpaceViewProps> = ({
         </div>
       </div>
 
-      {/* Mailing List & Contact Emails Collection */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3 text-xs">
+      )}
+
+      {adminTab === 'emails' && (
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -446,9 +481,10 @@ export const AdminSpaceView: React.FC<AdminSpaceViewProps> = ({
           {members.map((m) => m.email).join(', ')}
         </div>
       </div>
+      )}
 
-      {/* Live Telemetry Feed & Optional Cloud Sync */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {adminTab === 'activity' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
             <Activity className="w-4 h-4 text-emerald-600" />
@@ -511,6 +547,7 @@ export const AdminSpaceView: React.FC<AdminSpaceViewProps> = ({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 };
