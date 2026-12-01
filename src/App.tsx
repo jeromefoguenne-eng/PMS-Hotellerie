@@ -768,7 +768,7 @@ export function App() {
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          <OpenHotelPmsLogo size="sm" darkText />
+          <OpenHotelPmsLogo size="sm" />
 
           <div className="hidden sm:block h-5 w-px bg-slate-200 mx-1" />
 
@@ -893,16 +893,16 @@ export function App() {
       </header>
 
       <div className="flex-1 flex min-h-0 relative">
-        {/* MEWS-STYLE GLASSMORPHIC LEFT NAVIGATION RAIL (Sticky + Larger font text-sm) */}
+        {/* LIGHT GLASSMORPHIC LEFT NAVIGATION RAIL (Sticky + Larger font text-sm) */}
         <aside
           className={`no-print ${
             mobileMenuOpen ? 'fixed inset-y-16 left-0 z-40 flex shadow-2xl w-68' : 'hidden lg:flex lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)]'
-          } ${sidebarCollapsed ? 'lg:w-18' : 'lg:w-68'} bg-slate-950/92 backdrop-blur-2xl text-slate-200 flex-col shrink-0 border-r border-white/10 transition-all`}
+          } ${sidebarCollapsed ? 'lg:w-18' : 'lg:w-68'} bg-white/85 backdrop-blur-2xl text-slate-700 flex-col shrink-0 border-r border-slate-200/80 transition-all`}
         >
           <div className="hidden lg:flex justify-end px-3 pt-2.5">
             <button
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100"
               title={sidebarCollapsed ? 'Déplier le menu' : 'Replier en icônes'}
             >
               {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
@@ -930,10 +930,10 @@ export function App() {
                       title={item.label}
                       className={`w-full flex items-center ${
                         sidebarCollapsed ? 'justify-center px-2' : 'gap-3 px-3'
-                      } py-2.5 rounded-lg text-sm font-medium transition ${
+                      } py-2.5 rounded-xl text-sm font-semibold transition ${
                         active
-                          ? 'bg-indigo-600 text-white shadow-xs'
-                          : 'text-slate-200 hover:bg-slate-800 hover:text-white'
+                          ? 'bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-md shadow-blue-500/20'
+                          : 'text-slate-700 hover:bg-blue-50 hover:text-blue-700'
                       }`}
                     >
                       <Icon className="w-5 h-5 shrink-0" />
@@ -946,10 +946,10 @@ export function App() {
           </nav>
 
           {!sidebarCollapsed && (
-            <div className="p-3.5 border-t border-slate-800 text-xs space-y-1 bg-slate-950/40">
-              <div className="font-bold text-white truncate">{currentMember.name}</div>
-              <div className="text-slate-400 truncate">{currentMember.organization}</div>
-              <div className="text-emerald-400 font-semibold pt-0.5">
+            <div className="p-3.5 border-t border-slate-200/80 text-xs space-y-1 bg-slate-50/70">
+              <div className="font-bold text-slate-900 truncate">{currentMember.name}</div>
+              <div className="text-slate-500 truncate">{currentMember.organization}</div>
+              <div className="text-emerald-600 font-semibold pt-0.5">
                 {activeProject.pedagogy.mode === 'live'
                   ? 'Mode Hôtel Réel'
                   : `Mode ${activeProject.pedagogy.mode} • ${activeProject.pedagogy.score} pts`}

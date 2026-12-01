@@ -9,7 +9,6 @@ import {
   Sliders,
   BarChart2,
   GraduationCap,
-  Sparkles,
   ArrowRight,
   BedDouble,
   TrendingUp,
@@ -57,10 +56,17 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
     return () => clearInterval(timer);
   }, [lockoutSeconds]);
 
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const scrollToAuth = (targetTab: 'login' | 'register') => {
     setTab(targetTab);
     setError('');
-    authSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+    authSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -136,74 +142,80 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
   const features = [
     {
       icon: CalendarRange,
-      title: 'Timeline Mews & Drag-and-Drop',
-      desc: 'Catégories pliables, disponibilités en temps réel, glisser-déposer des chambres et panneau latéral intelligent.',
-      accent: 'from-indigo-500 to-blue-500',
+      title: 'Planning & Timeline Interactive',
+      desc: 'Catégories pliables, disponibilités en temps réel, glisser-déposer des chambres et panneau latéral de gestion.',
+      accent: 'from-blue-600 to-cyan-500',
     },
     {
       icon: Users,
-      title: 'CRM Clients & Guest Portal',
-      desc: 'Fiches personnelles complètes, préférences, allergies, suivi des plaintes/retours positifs et self check-in en ligne.',
-      accent: 'from-cyan-500 to-teal-500',
+      title: 'CRM Clients & Check-in en ligne',
+      desc: 'Fiches personnelles complètes, préférences, allergies, suivi des plaintes/retours positifs et portail client.',
+      accent: 'from-emerald-500 to-teal-500',
     },
     {
       icon: Receipt,
       title: 'Facturation Scindée & PDF',
       desc: 'Séparation Client / Entreprise, TVA et taxe de séjour configurables, factures imprimables PDF et Night Audit.',
-      accent: 'from-violet-500 to-purple-500',
+      accent: 'from-violet-600 to-fuchsia-500',
     },
     {
       icon: Sliders,
       title: '100 % Modulaire par Hôtel',
       desc: 'Configurez devise, chambres, lits, équipements, carte Bar/Room Service, formules Petit-déj/Spa et ménage au choix.',
-      accent: 'from-emerald-500 to-teal-500',
+      accent: 'from-sky-500 to-indigo-500',
     },
     {
       icon: BarChart2,
       title: 'Statistiques & Traçabilité Équipe',
-      desc: 'Graphiques par jour, semaine, mois ou an, partage multi-employés avec droits sur mesure et Audit Log complet.',
+      desc: 'Graphiques par jour, semaine, mois ou an, partage multi-employés avec droits sur mesure et historique complet.',
       accent: 'from-amber-500 to-orange-500',
     },
     {
       icon: GraduationCap,
       title: 'Simulateur Pédagogique (1–6)',
       desc: '20 scénarios guidés, quiz corrigés, horloge simulée et mode Examen conçu pour les écoles hôtelières.',
-      accent: 'from-pink-500 to-rose-500',
+      accent: 'from-rose-500 to-pink-500',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white relative overflow-x-hidden">
-      {/* Ambient Glowing Background Orbs */}
+    <div className="min-h-screen mesh-bg text-slate-900 relative overflow-x-hidden">
+      {/* Bright Ambient Color Blobs */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full bg-indigo-600/25 blur-3xl" />
-        <div className="absolute top-1/4 -right-24 w-[480px] h-[480px] rounded-full bg-cyan-500/20 blur-3xl" />
-        <div className="absolute bottom-0 left-1/3 w-[440px] h-[440px] rounded-full bg-emerald-500/15 blur-3xl" />
+        <div className="absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full bg-blue-400/20 blur-3xl" />
+        <div className="absolute top-1/4 -right-24 w-[460px] h-[460px] rounded-full bg-emerald-400/20 blur-3xl" />
+        <div className="absolute bottom-0 left-1/3 w-[420px] h-[420px] rounded-full bg-amber-300/20 blur-3xl" />
       </div>
 
-      {/* Sticky Glassmorphic Navbar (Mews.com style) */}
-      <header className="sticky top-0 z-40 bg-slate-950/70 backdrop-blur-xl border-b border-white/10">
+      {/* Sticky Light Glassmorphic Navbar */}
+      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/80 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <OpenHotelPmsLogo size="md" />
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
-            <a href="#features" className="hover:text-white transition">Fonctionnalités</a>
-            <a href="#showcase" className="hover:text-white transition">Aperçu Mews</a>
-            <a href="#auth-panel" className="hover:text-white transition">Accès Membre</a>
+          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+            <button type="button" onClick={() => scrollToSection('features')} className="hover:text-blue-600 transition cursor-pointer">
+              Fonctionnalités
+            </button>
+            <button type="button" onClick={() => scrollToSection('showcase')} className="hover:text-blue-600 transition cursor-pointer">
+              Aperçu
+            </button>
+            <button type="button" onClick={() => scrollToSection('auth-panel')} className="hover:text-blue-600 transition cursor-pointer">
+              Accès Membre
+            </button>
           </nav>
 
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => scrollToAuth('login')}
-              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition"
+              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 transition"
             >
               Connexion
             </button>
             <button
               type="button"
               onClick={() => scrollToAuth('register')}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:brightness-110 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 transition"
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 hover:brightness-110 text-xs font-bold text-white shadow-md shadow-blue-500/25 transition"
             >
               Créer un compte gratuit
             </button>
@@ -214,99 +226,94 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
       {/* HERO SECTION */}
       <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-16 lg:pt-20 lg:pb-24 grid lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-cyan-300">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>PMS Open Source • Inspiré de Mews Operations</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-slate-900">
             Gérez votre hôtel ou formez vos étudiants sur un{' '}
-            <span className="bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500 bg-clip-text text-transparent">
               PMS moderne & gratuit
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
             {lang === 'fr'
-              ? 'OpenHotelPMS réunit la puissance d’une interface Mews (Timeline interactive, CRM, Facturation scindée, Gouvernante, POS) avec une modularité totale pour les petits hôtels et un simulateur pédagogique complet en 6 niveaux.'
-              : 'OpenHotelPMS combines a Mews-inspired cloud interface with full hotel customization and a 6-level hospitality training simulator.'}
+              ? 'OpenHotelPMS réunit une interface fluide (Timeline interactive, CRM Clients, Facturation scindée, Gouvernante, POS) avec une modularité totale pour les petits hôtels et un simulateur pédagogique complet en 6 niveaux.'
+              : 'OpenHotelPMS combines a modern cloud interface with full hotel customization and a 6-level hospitality training simulator.'}
           </p>
 
           <div className="flex flex-wrap gap-3 pt-1">
             <button
               type="button"
               onClick={() => scrollToAuth('register')}
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:brightness-110 text-sm font-bold text-white shadow-xl shadow-indigo-500/30 flex items-center gap-2 transition"
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 hover:brightness-110 text-sm font-bold text-white shadow-lg shadow-blue-500/25 flex items-center gap-2 transition"
             >
               Démarrer gratuitement <ArrowRight className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => scrollToAuth('login')}
-              className="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 text-sm font-semibold text-white transition"
+              className="px-6 py-3 rounded-xl bg-white/85 hover:bg-white backdrop-blur-md border border-slate-300 text-sm font-bold text-slate-800 shadow-xs transition"
             >
               J’ai déjà un compte
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/10 text-xs">
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/80 text-xs">
             <div>
-              <div className="text-xl font-extrabold text-white">100 %</div>
-              <div className="text-slate-400">Open Source & Gratuit</div>
+              <div className="text-xl font-extrabold text-blue-600">100 %</div>
+              <div className="text-slate-600 font-medium">Open Source & Gratuit</div>
             </div>
             <div>
-              <div className="text-xl font-extrabold text-cyan-300">20+</div>
-              <div className="text-slate-400">Scénarios Hôteliers</div>
+              <div className="text-xl font-extrabold text-emerald-600">20+</div>
+              <div className="text-slate-600 font-medium">Scénarios Hôteliers</div>
             </div>
             <div>
-              <div className="text-xl font-extrabold text-emerald-300">Multi-Hôtels</div>
-              <div className="text-slate-400">Mémoire & Équipe</div>
+              <div className="text-xl font-extrabold text-amber-600">Multi-Hôtels</div>
+              <div className="text-slate-600 font-medium">Mémoire & Équipe</div>
             </div>
           </div>
         </div>
 
-        {/* Illustrated Glassmorphic PMS Mockup Preview */}
-        <div id="showcase" className="lg:col-span-6">
-          <div className="glass-dark rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        {/* Illustrated Bright Glassmorphic PMS Mockup Preview */}
+        <div id="showcase" className="lg:col-span-6 scroll-mt-20">
+          <div className="glass-card rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200/80 pb-3">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                <span className="ml-2 text-xs font-semibold text-slate-300">
-                  Timeline Mews • Hôtel Le Palmier
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                <span className="ml-2 text-xs font-bold text-slate-700">
+                  Planning • Hôtel Le Palmier
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
-                LIVE PREVIEW
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">
+                TEMPS RÉEL
               </span>
             </div>
 
             {/* Mini KPIs */}
             <div className="grid grid-cols-3 gap-2.5 text-xs">
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                <div className="text-slate-400 flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-blue-50/80 border border-blue-100">
+                <div className="text-slate-600 font-medium flex items-center justify-between">
                   <span>Occupation</span>
-                  <BedDouble className="w-3.5 h-3.5 text-cyan-400" />
+                  <BedDouble className="w-3.5 h-3.5 text-blue-600" />
                 </div>
-                <div className="text-lg font-bold text-white mt-1">82%</div>
+                <div className="text-lg font-extrabold text-blue-700 mt-1">82%</div>
               </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                <div className="text-slate-400 flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-emerald-50/80 border border-emerald-100">
+                <div className="text-slate-600 font-medium flex items-center justify-between">
                   <span>ADR</span>
-                  <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+                  <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
                 </div>
-                <div className="text-lg font-bold text-white mt-1">65 000 F</div>
+                <div className="text-lg font-extrabold text-emerald-700 mt-1">65 000 F</div>
               </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                <div className="text-slate-400">Arrivées</div>
-                <div className="text-lg font-bold text-indigo-300 mt-1">12</div>
+              <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-100">
+                <div className="text-slate-600 font-medium">Arrivées</div>
+                <div className="text-lg font-extrabold text-amber-700 mt-1">12</div>
               </div>
             </div>
 
             {/* Mini Illustrated Timeline */}
-            <div className="rounded-xl bg-slate-900/80 border border-white/10 p-3 space-y-2 text-[11px]">
-              <div className="grid grid-cols-6 text-slate-400 font-semibold pb-1 border-b border-white/10">
+            <div className="rounded-xl bg-white/90 border border-slate-200 p-3 space-y-2 text-[11px]">
+              <div className="grid grid-cols-6 text-slate-500 font-bold pb-1 border-b border-slate-100">
                 <span>Chambre</span>
                 <span className="text-center">25/11</span>
                 <span className="text-center">26/11</span>
@@ -315,16 +322,16 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                 <span className="text-center">29/11</span>
               </div>
               <div className="grid grid-cols-6 items-center gap-1 py-1">
-                <span className="font-bold text-white flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" /> 101 Std
+                <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" /> 101 Std
                 </span>
-                <div className="col-span-3 px-2 py-1 rounded-md bg-gradient-to-r from-indigo-500 to-blue-500 text-white font-semibold truncate">
+                <div className="col-span-3 px-2 py-1 rounded-md bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold truncate">
                   Kofi Mensah (Corporate)
                 </div>
               </div>
               <div className="grid grid-cols-6 items-center gap-1 py-1">
-                <span className="font-bold text-white flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-cyan-400" /> 102 Dlx
+                <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-blue-500" /> 102 Dlx
                 </span>
                 <div />
                 <div className="col-span-4 px-2 py-1 rounded-md bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold truncate">
@@ -332,10 +339,10 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                 </div>
               </div>
               <div className="grid grid-cols-6 items-center gap-1 py-1">
-                <span className="font-bold text-white flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-amber-400" /> 103 Sup
+                <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-amber-500" /> 103 Sup
                 </span>
-                <div className="col-span-2 px-2 py-1 rounded-md bg-amber-500/80 text-white font-semibold truncate">
+                <div className="col-span-2 px-2 py-1 rounded-md bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold truncate">
                   Séminaire UEMOA
                 </div>
               </div>
@@ -345,13 +352,13 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
       </section>
 
       {/* FEATURES BENTO GRID */}
-      <section id="features" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <section id="features" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-14 scroll-mt-20">
         <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
             Tout l’écosystème hôtelier dans une interface fluide
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Conçu avec la même ergonomie que Mews Operations pour une prise en main immédiate en entreprise comme en salle de cours.
+          <p className="text-xs sm:text-sm text-slate-600">
+            Une prise en main immédiate pour la gestion quotidienne des établissements comme pour l’apprentissage en salle de cours.
           </p>
         </div>
 
@@ -361,15 +368,15 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
             return (
               <div
                 key={f.title}
-                className="glass-dark rounded-2xl p-6 hover:bg-white/10 transition group"
+                className="glass-card rounded-2xl p-6 hover:shadow-lg hover:-translate-y-0.5 transition group"
               >
                 <div
-                  className={`w-10 h-10 rounded-xl bg-gradient-to-br ${f.accent} flex items-center justify-center text-white shadow-lg mb-4 group-hover:scale-105 transition`}
+                  className={`w-11 h-11 rounded-xl bg-gradient-to-br ${f.accent} flex items-center justify-center text-white shadow-md mb-4 group-hover:scale-105 transition`}
                 >
                   <Icon className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-bold text-white mb-2">{f.title}</h3>
-                <p className="text-xs text-slate-300 leading-relaxed">{f.desc}</p>
+                <h3 className="text-base font-bold text-slate-900 mb-2">{f.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{f.desc}</p>
               </div>
             );
           })}
@@ -377,7 +384,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
       </section>
 
       {/* AUTHENTICATION & CHARTER SECTION */}
-      <section id="auth-panel" ref={authSectionRef} className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-14">
+      <section id="auth-panel" ref={authSectionRef} className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-14 scroll-mt-20">
         <div className="glass-card rounded-3xl shadow-2xl overflow-hidden text-slate-900">
           <div className="p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 pb-4 mb-6">
@@ -387,7 +394,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                   onClick={() => { setTab('login'); setError(''); }}
                   className={`px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 ${
                     tab === 'login'
-                      ? 'bg-indigo-600 text-white shadow-sm'
+                      ? 'bg-blue-600 text-white shadow-sm'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -399,7 +406,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                   onClick={() => { setTab('register'); setError(''); }}
                   className={`px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 ${
                     tab === 'register'
-                      ? 'bg-indigo-600 text-white shadow-sm'
+                      ? 'bg-blue-600 text-white shadow-sm'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -408,7 +415,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                 </button>
               </div>
               <span className="text-xs text-slate-500 font-medium">
-                Accès sécurisé & sauvegarde multi-projets
+                Sauvegarde automatique & multi-projets
               </span>
             </div>
 
@@ -428,7 +435,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="votre@email.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white/90 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
@@ -441,13 +448,13 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white/90 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={lockoutSeconds > 0}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 disabled:opacity-50 hover:brightness-110 text-white font-bold text-sm transition shadow-md"
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 disabled:opacity-50 hover:brightness-110 text-white font-bold text-sm transition shadow-md"
                 >
                   {lockoutSeconds > 0
                     ? `Patientez ${lockoutSeconds}s...`
@@ -469,7 +476,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Ex: Jean Houndjo"
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white/90 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                   <div>
@@ -479,7 +486,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                     <select
                       value={role}
                       onChange={(e) => setRole(e.target.value as 'member' | 'teacher')}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white/90 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="member">{lang === 'fr' ? 'Hôtelier / Étudiant' : 'Hotelier / Student'}</option>
                       <option value="teacher">{lang === 'fr' ? 'Enseignant / Formateur' : 'Teacher / Trainer'}</option>
@@ -496,7 +503,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="contact@monhotel.bj"
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white/90 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                   <div>
@@ -509,7 +516,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Ex: Hotel2026@"
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white/90 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -524,7 +531,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                     value={organization}
                     onChange={(e) => setOrganization(e.target.value)}
                     placeholder="Ex: Résidence Les Cocotiers — Ouidah"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white/90 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
@@ -548,7 +555,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                       type="checkbox"
                       checked={charterAccepted}
                       onChange={(e) => setCharterAccepted(e.target.checked)}
-                      className="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                     />
                     <span>
                       {lang === 'fr'
@@ -560,7 +567,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
 
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:brightness-110 text-white font-bold text-sm transition shadow-md"
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 hover:brightness-110 text-white font-bold text-sm transition shadow-md"
                 >
                   {lang === 'fr' ? 'Créer mon espace OpenHotelPMS gratuit' : 'Create my free OpenHotelPMS account'}
                 </button>
@@ -570,7 +577,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
         </div>
       </section>
 
-      <footer className="relative z-10 border-t border-white/10 py-6 text-center text-xs text-slate-400">
+      <footer className="relative z-10 border-t border-slate-200/80 py-6 text-center text-xs text-slate-500">
         OpenHotelPMS — Projet Open Source Éducatif & Hôtelier (HECh / Bénin)
       </footer>
     </div>

@@ -1,31 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette moderne 2026 : Indigo Électrique + Cyan Lumineux + Nuit Profonde */
-  --color-indigo-50: #EEF2FF;
-  --color-indigo-100: #E0E7FF;
-  --color-indigo-200: #C7D2FE;
-  --color-indigo-300: #A5B4FC;
+  /* Palette claire, vive et moderne : Bleu Cobalt Vif + Turquoise Éclatant + Corail/Ambre */
+  --color-indigo-50: #EFF6FF;
+  --color-indigo-100: #DBEAFE;
+  --color-indigo-200: #BFDBFE;
+  --color-indigo-300: #93C5FD;
   --color-indigo-400: #38BDF8;
-  --color-indigo-500: #6366F1;
-  --color-indigo-600: #4F46E5;
-  --color-indigo-700: #4338CA;
-  --color-indigo-800: #312E81;
-  --color-indigo-900: #1E1B4B;
+  --color-indigo-500: #3B82F6;
+  --color-indigo-600: #2563EB;
+  --color-indigo-700: #1D4ED8;
+  --color-indigo-800: #1E40AF;
+  --color-indigo-900: #1E3A8A;
 
-  --color-emerald-400: #5EEAD4;
-  --color-emerald-500: #2DD4BF;
-  --color-emerald-600: #0D9488;
-  --color-emerald-700: #0F766E;
-
-  --color-slate-900: #0B1120;
-  --color-slate-950: #050816;
+  --color-emerald-400: #34D399;
+  --color-emerald-500: #10B981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #F1F5F9;
+    background-color: #F8FAFC;
   }
   h1, h2, h3, h4, .font-heading {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
@@ -36,27 +36,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Glassmorphism & Ambient Mesh Surfaces */
+/* Light Frosted Glassmorphism & Vivid Mesh */
 .glass-card {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-}
-
-.glass-dark {
-  background: rgba(11, 17, 32, 0.72);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
 }
 
 .mesh-bg {
-  background-color: #F1F5F9;
+  background-color: #F8FAFC;
   background-image:
-    radial-gradient(at 10% 10%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
-    radial-gradient(at 90% 15%, rgba(6, 182, 212, 0.12) 0px, transparent 48%),
-    radial-gradient(at 50% 90%, rgba(45, 212, 191, 0.10) 0px, transparent 50%);
+    radial-gradient(at 8% 8%, rgba(59, 130, 246, 0.14) 0px, transparent 50%),
+    radial-gradient(at 92% 12%, rgba(16, 185, 129, 0.14) 0px, transparent 48%),
+    radial-gradient(at 50% 88%, rgba(245, 158, 11, 0.10) 0px, transparent 50%);
 }
 
 @media print {
