@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, LogIn, LogOut, Ban, Printer, PlusCircle, CreditCard, Sparkles } from 'lucide-react';
+import { X, LogIn, LogOut, Ban, Printer, PlusCircle, CreditCard, Sparkles, Trash2 } from 'lucide-react';
 import type {
   FolioCategory,
   HotelProject,
@@ -15,6 +15,7 @@ interface ReservationDrawerProps {
   lang: Language;
   onClose: () => void;
   onUpdateReservation: (resId: string, patch: Partial<Reservation>) => void;
+  onDeleteReservation: (resId: string) => void;
   onCheckIn: (resId: string, roomId: string) => void;
   onCheckOut: (resId: string) => void;
   onAddFolioItem: (resId: string, item: { description: string; category: FolioCategory; quantity: number; unitPrice: number; payer: 'guest' | 'company' }) => void;
@@ -28,6 +29,7 @@ export const ReservationDrawer: React.FC<ReservationDrawerProps> = ({
   lang,
   onClose,
   onUpdateReservation,
+  onDeleteReservation,
   onCheckIn,
   onCheckOut,
   onAddFolioItem,
@@ -190,11 +192,22 @@ export const ReservationDrawer: React.FC<ReservationDrawerProps> = ({
                 {(res.status === 'confirmed' || res.status === 'waitlist') && (
                   <button
                     onClick={() => onUpdateReservation(res.id, { status: 'no_show' })}
-                    className="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold flex items-center gap-1.5"
+                    className="px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold flex items-center gap-1.5"
                   >
                     <Ban className="w-4 h-4" /> Marquer No-Show
                   </button>
                 )}
+                <button
+                  onClick={() => {
+                    if (window.confirm(`Supprimer définitivement la réservation ${res.reference} ?`)) {
+                      onDeleteReservation(res.id);
+                      onClose();
+                    }
+                  }}
+                  className="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold flex items-center gap-1.5"
+                >
+                  <Trash2 className="w-4 h-4" /> Supprimer
+                </button>
               </div>
             </>
           )}

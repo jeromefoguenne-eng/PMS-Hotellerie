@@ -1256,6 +1256,24 @@ export function App() {
           lang={lang}
           onClose={() => setSelectedResId(null)}
           onUpdateReservation={handleUpdateReservation}
+          onDeleteReservation={(resId) => {
+            const target = activeProject.reservations.find((r) => r.id === resId);
+            updateActiveProject((p) => ({
+              ...p,
+              reservations: p.reservations.filter((r) => r.id !== resId),
+              folios: p.folios.filter((f) => f.reservationId !== resId),
+              rooms:
+                target?.status === 'checked_in' && target.roomId
+                  ? p.rooms.map((rm) => (rm.id === target.roomId ? { ...rm, status: 'available' } : rm))
+                  : p.rooms,
+              actionLog: logAction(
+                p,
+                'reservation',
+                `Suppression réservation ${target?.reference || resId}`,
+                `Réservation et folio associés supprimés`
+              ),
+            }));
+          }}
           onCheckIn={handleCheckIn}
           onCheckOut={handleCheckOut}
           onAddFolioItem={handleAddFolioItem}
