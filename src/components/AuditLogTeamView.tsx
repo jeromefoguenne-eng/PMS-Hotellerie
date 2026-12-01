@@ -28,7 +28,7 @@ interface AuditLogTeamViewProps {
   project: HotelProject;
   lang: Language;
   isOwner: boolean;
-  onAddCollaborator: (collab: Omit<ProjectCollaborator, 'addedAt'>) => void;
+  onEnrollCollaborator: (collab: Omit<ProjectCollaborator, 'addedAt'> & { initialPassword?: string }) => Promise<string | null>;
   onUpdateCollaboratorPermissions: (email: string, permissions: string[]) => void;
   onRemoveCollaborator: (email: string) => void;
 }
@@ -37,7 +37,7 @@ export const AuditLogTeamView: React.FC<AuditLogTeamViewProps> = ({
   project,
   lang,
   isOwner,
-  onAddCollaborator,
+  onEnrollCollaborator,
   onUpdateCollaboratorPermissions,
   onRemoveCollaborator,
 }) => {
@@ -47,8 +47,10 @@ export const AuditLogTeamView: React.FC<AuditLogTeamViewProps> = ({
 
   const [cName, setCName] = useState('');
   const [cEmail, setCEmail] = useState('');
+  const [cPassword, setCPassword] = useState('');
   const [cRole, setCRole] = useState<ProjectCollaborator['role']>('reception');
   const [cPerms, setCPerms] = useState<string[]>(ROLE_DEFAULT_PERMISSIONS.reception);
+  const [enrollFeedback, setEnrollFeedback] = useState('');
 
   const logs = project.actionLog || [];
   const collaborators = project.collaborators || [];
@@ -183,35 +185,50 @@ export const AuditLogTeamView: React.FC<AuditLogTeamViewProps> = ({
 
         {isOwner && (
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               if (!cName.trim() || !cEmail.trim()) return;
-              onAddCollaborator({
+              const err = await onEnrollCollaborator({
                 name: cName.trim(),
                 email: cEmail.trim().toLowerCase(),
                 role: cRole,
                 permissions: cPerms,
+                initialPassword: cPassword || undefined,
               });
-              setCName('');
-              setCEmail('');
+              if (err) {
+                setEnrollFeedback(err);
+              } else {
+                setEnrollFeedback(`Membre ${cName.trim()} inscrit et accès configurés ✓`);
+                setCName('');
+                setCEmail('');
+                setCPassword('');
+                setTimeout(() => setEnrollFeedback(''), 4000);
+              }
             }}
             className="p-4 rounded-xl bg-slate-50 border space-y-3"
           >
-            <div className="flex flex-wrap gap-2 items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 items-center">
               <input
                 required
                 value={cName}
                 onChange={(e) => setCName(e.target.value)}
-                placeholder="Nom de l'employé"
-                className="px-3 py-2 border rounded-lg bg-white flex-1 min-w-[150px]"
+                placeholder="Nom de l'employé *"
+                className="px-3 py-2 border rounded-lg bg-white"
               />
               <input
                 required
                 type="email"
                 value={cEmail}
                 onChange={(e) => setCEmail(e.target.value)}
-                placeholder="E-mail du compte employé"
-                className="px-3 py-2 border rounded-lg bg-white flex-1 min-w-[180px]"
+                placeholder="E-mail de connexion *"
+                className="px-3 py-2 border rounded-lg bg-white"
+              />
+              <input
+                type="password"
+                value={cPassword}
+                onChange={(e) => setCPassword(e.target.value)}
+                placeholder="Mot de passe initial (si nouveau)"
+                className="px-3 py-2 border rounded-lg bg-white"
               />
               <select
                 value={cRole}
@@ -229,11 +246,16 @@ export const AuditLogTeamView: React.FC<AuditLogTeamViewProps> = ({
               </select>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-1.5"
+                className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center justify-center gap-1.5"
               >
-                <UserPlus className="w-3.5 h-3.5" /> Partager le projet
+                <UserPlus className="w-3.5 h-3.5" /> Inscrire & Partager
               </button>
             </div>
+            {enrollFeedback && (
+              <div className="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200">
+                {enrollFeedback}
+              </div>
+            )}
 
             <div>
               <div className="font-semibold text-slate-700 mb-1.5 flex items-center gap-1">

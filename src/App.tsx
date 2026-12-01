@@ -64,6 +64,7 @@ import {
 import { pullStateFromSupabase, pushStateToSupabase } from './lib/supabaseSync';
 import { buildRooms, createCotonouProject } from './data/seedData';
 import { addDays, diffNights } from './lib/format';
+import { hashPassword, validatePasswordStrength } from './lib/security';
 import { PEDAGOGICAL_SCENARIOS } from './data/pedagogyData';
 import { OpenHotelPmsLogo } from './components/OpenHotelPmsLogo';
 import { AuthCharterModal } from './components/AuthCharterModal';
@@ -678,12 +679,55 @@ export function App() {
     updateActiveProject(() => fresh);
   };
 
-  const handleAddCollaborator = (collab: Omit<ProjectCollaborator, 'addedAt'>) => {
-    updateActiveProject((p) => ({
-      ...p,
-      collaborators: [...(p.collaborators || []), { ...collab, addedAt: new Date().toISOString() }],
-      actionLog: logAction(p, 'team', `Ajout collaborateur`, `${collab.name} (${collab.email} - ${collab.role})`),
-    }));
+  const handleEnrollCollaborator = async (
+    collab: Omit<ProjectCollaborator, 'addedAt'> & { initialPassword?: string }
+  ): Promise<string | null> => {
+    const cleanEmail = collab.email.trim().toLowerCase();
+    const existingMember = members.find((m) => m.email.toLowerCase() === cleanEmail);
+
+    if (!existingMember) {
+      if (!collab.initialPassword) {
+        return 'Ce membre n’a pas encore de compte : veuillez saisir un mot de passe initial (8+ car., Maj, Chiffre, Spécial).';
+      }
+      const pwdErr = validatePasswordStrength(collab.initialPassword);
+      if (pwdErr) return pwdErr;
+
+      const pwdHash = await hashPassword(cleanEmail, collab.initialPassword);
+      const enrolledMember: MemberAccount = {
+        id: `mem-${Date.now()}`,
+        email: cleanEmail,
+        passwordHash: pwdHash,
+        name: collab.name,
+        organization: activeProject.config.hotelName,
+        role: 'member',
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        lastActiveAt: new Date().toISOString(),
+        charterAccepted: true,
+        charterAcceptedAt: new Date().toISOString(),
+        activeProjectId: activeProject.id,
+        projects: [],
+      };
+      setMembers((prev) => [...prev, enrolledMember]);
+    }
+
+    const { initialPassword: _omit, ...collabRecord } = collab;
+    updateActiveProject((p) => {
+      const withoutOld = (p.collaborators || []).filter(
+        (c) => c.email.toLowerCase() !== cleanEmail
+      );
+      return {
+        ...p,
+        collaborators: [...withoutOld, { ...collabRecord, email: cleanEmail, addedAt: new Date().toISOString() }],
+        actionLog: logAction(
+          p,
+          'team',
+          `Inscription & accès employé`,
+          `${collab.name} (${cleanEmail} - ${collab.role}, ${(collab.permissions || []).length} modules)`
+        ),
+      };
+    });
+    return null;
   };
 
   const handleRemoveCollaborator = (email: string) => {
@@ -1137,7 +1181,7 @@ export function App() {
                 project={activeProject}
                 lang={lang}
                 isOwner={isProjectOwner}
-                onAddCollaborator={handleAddCollaborator}
+                onEnrollCollaborator={handleEnrollCollaborator}
                 onUpdateCollaboratorPermissions={(email, permissions) =>
                   updateActiveProject((p) => ({
                     ...p,
