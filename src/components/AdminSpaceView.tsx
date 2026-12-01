@@ -79,6 +79,20 @@ export const AdminSpaceView: React.FC<AdminSpaceViewProps> = ({
     return counts;
   }, [siteVisits]);
 
+  // Proactive capacity & localStorage saturation monitor
+  const storageMetrics = useMemo(() => {
+    const payloadBytes = new Blob([
+      JSON.stringify({ members, telemetry, siteVisits }),
+    ]).size;
+    const sizeKB = Math.round(payloadBytes / 1024);
+    const sizeMB = Number((payloadBytes / (1024 * 1024)).toFixed(2));
+    const maxMB = 5;
+    const pct = Math.min(100, Math.round((sizeMB / maxMB) * 100));
+    const isWarning = members.length >= 40 || sizeMB >= 2.5;
+    const isCritical = members.length >= 70 || sizeMB >= 4.0;
+    return { sizeKB, sizeMB, pct, isWarning, isCritical };
+  }, [members, telemetry, siteVisits]);
+
   const totalRoomsBooked = analytics.totals.reservationsCount;
   const totalItemsSold = analytics.totals.itemsSold;
   const totalRevenueAll = analytics.totals.totalRevenue;
@@ -228,6 +242,31 @@ export const AdminSpaceView: React.FC<AdminSpaceViewProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Proactive Capacity / Saturation Alert Banner */}
+      {storageMetrics.isWarning && (
+        <div
+          className={`p-4 rounded-xl border text-xs flex items-start gap-3 ${
+            storageMetrics.isCritical
+              ? 'bg-red-50 border-red-300 text-red-900'
+              : 'bg-amber-50 border-amber-300 text-amber-900'
+          }`}
+        >
+          <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" />
+          <div>
+            <div className="font-bold text-sm">
+              {storageMetrics.isCritical
+                ? 'Alerte Critique : Saturation mémoire / bande passante imminente'
+                : 'Alerte Capacité : Croissance importante détectée'}
+            </div>
+            <p className="mt-0.5">
+              Base actuelle : <strong>{members.length} membres</strong> •{' '}
+              <strong>{storageMetrics.sizeMB} Mo / 5 Mo ({storageMetrics.pct}%)</strong>.{' '}
+              Il est recommandé de passer aux tables relationnelles Supabase séparées pour supporter 1 000+ utilisateurs sans ralentissement.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Admin Sub-Navigation Tabs */}
       <div className="flex flex-wrap gap-2 bg-white p-2 rounded-xl border border-slate-200 shadow-xs text-xs font-semibold">
@@ -544,6 +583,12 @@ export const AdminSpaceView: React.FC<AdminSpaceViewProps> = ({
             >
               {cloudSaved ? 'Enregistré ✓' : 'Sauvegarder config Cloud'}
             </button>
+          </div>
+          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+            <span>Empreinte mémoire actuelle : <strong>{storageMetrics.sizeKB} Ko</strong> ({storageMetrics.pct}% du plafond 5 Mo)</span>
+            <span className="text-emerald-700 font-semibold">
+              {storageMetrics.isWarning ? 'Migration recommandée' : 'Capacité saine ✓'}
+            </span>
           </div>
         </div>
       </div>
