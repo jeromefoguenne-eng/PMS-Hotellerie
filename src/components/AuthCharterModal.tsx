@@ -166,8 +166,8 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
     },
     {
       icon: BarChart2,
-      title: 'Statistiques & Traçabilité Équipe',
-      desc: 'Graphiques par jour, semaine, mois ou an, partage multi-employés avec droits sur mesure et historique complet.',
+      title: 'Gestion du Personnel (Accès paramétrables)',
+      desc: 'Inscrivez vos employés (réception, gouvernance, spa, comptabilité), attribuez des accès sur mesure par module et suivez chaque action.',
       accent: 'from-amber-500 to-orange-500',
     },
     {

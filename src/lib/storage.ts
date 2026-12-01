@@ -31,8 +31,20 @@ export function loadMembers(): MemberAccount[] {
   try {
     const raw = localStorage.getItem(MEMBERS_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      const parsed = JSON.parse(raw) as MemberAccount[];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        // Ensure the primary Admin account is always present without overwriting existing members
+        const seedAdmin = createSeedMembers()[0];
+        const hasAdmin = parsed.some(
+          (m) => m.email.toLowerCase() === seedAdmin.email.toLowerCase()
+        );
+        if (!hasAdmin) {
+          const merged = [seedAdmin, ...parsed];
+          saveMembers(merged);
+          return merged;
+        }
+        return parsed;
+      }
     }
   } catch {
     // fallback to seed
