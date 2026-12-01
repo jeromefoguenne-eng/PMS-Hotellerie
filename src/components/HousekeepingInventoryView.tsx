@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, Wrench, Package, ShoppingCart, Plus, Trash2 } from 'lucide-react';
-import type { CatalogItem, HotelProject, Language, Room, RoomStatus, RoomType } from '../types/pms';
+import type { CatalogItem, CurrencyCode, HotelProject, Language, Room, RoomStatus, RoomType } from '../types/pms';
 import { formatMoney } from '../lib/format';
 
 interface HousekeepingInventoryViewProps {
@@ -11,9 +11,10 @@ interface HousekeepingInventoryViewProps {
   onUpdateRoomDetails: (roomId: string, patch: Partial<Room>) => void;
   onAddMaintenanceTicket: (roomId: string, title: string, priority: 'low' | 'medium' | 'high') => void;
   onResolveTicket: (ticketId: string) => void;
-  onSellCatalogItemToRoom: (itemId: string, resId: string, qty: number) => void;
   onRestockItem: (itemId: string, qty: number) => void;
+  onRecordDirectSale: (itemId: string) => void;
   onUpdateCatalog: (catalog: CatalogItem[]) => void;
+  onChangeCurrency: (currency: CurrencyCode) => void;
 }
 
 const ALL_ROOM_TYPES: RoomType[] = [
@@ -50,9 +51,10 @@ export const HousekeepingInventoryView: React.FC<HousekeepingInventoryViewProps>
   onUpdateRoomDetails,
   onAddMaintenanceTicket,
   onResolveTicket,
-  onSellCatalogItemToRoom,
   onRestockItem,
+  onRecordDirectSale,
   onUpdateCatalog,
+  onChangeCurrency,
 }) => {
   const [ticketRoomId, setTicketRoomId] = useState(project.rooms[0]?.id || '');
   const [ticketTitle, setTicketTitle] = useState('');
@@ -64,8 +66,6 @@ export const HousekeepingInventoryView: React.FC<HousekeepingInventoryViewProps>
   const [hkSortBy, setHkSortBy] = useState<'number' | 'type' | 'status' | 'rate'>('number');
 
   // POS state
-  const inHouse = project.reservations.filter((r) => r.status === 'checked_in');
-  const [selectedResId, setSelectedResId] = useState(inHouse[0]?.id || '');
   const [restockQtyByItem, setRestockQtyByItem] = useState<Record<string, number>>({});
   const [newItemName, setNewItemName] = useState('');
   const [newItemCat, setNewItemCat] = useState<CatalogItem['category']>('bar');
@@ -259,36 +259,32 @@ export const HousekeepingInventoryView: React.FC<HousekeepingInventoryViewProps>
     );
   }
 
-  // POS & Inventory: Full user control to Add / Delete / Price / Restock / Sell
+  // POS & Inventory: Pure hotel catalog & stock + currency selector (no forced target room)
   return (
     <div className="space-y-6">
       <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <Package className="w-4 h-4 text-indigo-600" />
-            {lang === 'fr' ? 'POS & Stocks (Bar, Room Service, Spa, Soins, En chambre)' : 'POS & Inventory'}
+            {lang === 'fr' ? 'POS & Stocks (Produits, Services & Tarifs)' : 'POS & Inventory'}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Ajoutez ou supprimez librement vos articles et services (boissons, plats, spa, crèmes, massages, soins...), fixez les tarifs et suivez les ventes.
+            Définissez le stock et les produits/services vendus dans l’hôtel (imputables ensuite sur les chambres depuis la Facturation).
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs">
-          <span className="font-semibold text-slate-600">Chambre cible (POS) :</span>
+          <span className="font-semibold text-slate-600">Devise :</span>
           <select
-            value={selectedResId}
-            onChange={(e) => setSelectedResId(e.target.value)}
-            className="px-3 py-1.5 border rounded-lg bg-slate-50 font-semibold"
+            value={project.config.currency}
+            onChange={(e) => onChangeCurrency(e.target.value as CurrencyCode)}
+            className="px-3 py-1.5 border rounded-lg bg-slate-50 font-bold text-slate-800"
           >
-            {inHouse.length === 0 && <option value="">Aucun client en séjour</option>}
-            {inHouse.map((r) => {
-              const rm = project.rooms.find((x) => x.id === r.roomId);
-              const g = project.guests.find((x) => x.id === r.guestId);
-              return (
-                <option key={r.id} value={r.id}>
-                  Ch. {rm?.number} — {g?.firstName} {g?.lastName}
-                </option>
-              );
-            })}
+            <option value="EUR">EUR (€)</option>
+            <option value="FCFA">FCFA</option>
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="CHF">CHF</option>
+            <option value="MAD">MAD</option>
           </select>
         </div>
       </div>
@@ -386,12 +382,13 @@ export const HousekeepingInventoryView: React.FC<HousekeepingInventoryViewProps>
                   </td>
                   <td className="p-3.5 text-right tabular-nums text-slate-600">{item.soldCount}</td>
                   <td className="p-3.5 text-right space-x-1.5 whitespace-nowrap">
-                    {isSellable && selectedResId && (
+                    {isSellable && (
                       <button
-                        onClick={() => onSellCatalogItemToRoom(item.id, selectedResId, 1)}
+                        onClick={() => onRecordDirectSale(item.id)}
                         className="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-semibold inline-flex items-center gap-1"
+                        title="Enregistrer une vente directe (+1 vendu, -1 stock)"
                       >
-                        <ShoppingCart className="w-3 h-3" /> Vendre
+                        <ShoppingCart className="w-3 h-3" /> +1 Vendu
                       </button>
                     )}
                     <input

@@ -297,6 +297,42 @@ export const ReservationDrawer: React.FC<ReservationDrawerProps> = ({
                 </div>
               )}
 
+              {/* Quick Add from POS Catalog */}
+              {project.catalog.filter((c) => c.unitPrice > 0).length > 0 && (
+                <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+                  <div className="text-xs font-bold text-emerald-900">Produits & Services POS de l’hôtel</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.catalog
+                      .filter((c) => c.unitPrice > 0)
+                      .map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() =>
+                            onAddFolioItem(res.id, {
+                              description: item.name,
+                              category:
+                                item.category === 'bar'
+                                  ? 'bar'
+                                  : item.category === 'room_service'
+                                  ? 'room_service'
+                                  : item.category === 'spa' || item.category === 'massage' || item.category === 'care'
+                                  ? 'spa'
+                                  : 'extra',
+                              quantity: 1,
+                              unitPrice: item.unitPrice,
+                              payer: 'guest',
+                            })
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-600 hover:text-white border border-emerald-200 text-[11px] font-semibold text-emerald-800 transition"
+                        >
+                          + {item.name} ({formatMoney(item.unitPrice, project.config.currency)})
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
+
               {/* Add Extra / Credit */}
               <div className="p-3.5 rounded-xl bg-slate-50 border space-y-2">
                 <div className="text-xs font-bold text-slate-700 flex items-center gap-1.5">

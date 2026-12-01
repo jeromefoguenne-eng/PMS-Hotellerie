@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import type {
   CatalogItem,
+  CurrencyCode,
   FolioCategory,
   Guest,
   HotelConfig,
@@ -550,24 +551,6 @@ export function App() {
       maintenanceTickets: p.maintenanceTickets.map((x) => (x.id === ticketId ? { ...x, status: 'resolved' } : x)),
       rooms: tkt ? p.rooms.map((r) => (r.id === tkt.roomId && r.status === 'out_of_order' ? { ...r, status: 'dirty' } : r)) : p.rooms,
       actionLog: logAction(p, 'housekeeping', `Ticket résolu Ch. ${tkt?.roomNumber || ''}`, tkt?.title || ''),
-    }));
-  };
-
-  const handleSellCatalogItem = (itemId: string, resId: string, qty: number) => {
-    const item = activeProject.catalog.find((c) => c.id === itemId);
-    if (!item) return;
-    handleAddFolioItem(resId, {
-      description: `${item.name} (POS)`,
-      category: item.category === 'bar' ? 'bar' : item.category === 'room_service' ? 'room_service' : 'minibar',
-      quantity: qty,
-      unitPrice: item.unitPrice,
-      payer: 'guest',
-    });
-    updateActiveProject((p) => ({
-      ...p,
-      catalog: p.catalog.map((c) =>
-        c.id === itemId ? { ...c, stockQty: Math.max(0, c.stockQty - qty), soldCount: c.soldCount + qty } : c
-      ),
     }));
   };
 
@@ -1148,13 +1131,36 @@ export function App() {
                 }
                 onAddMaintenanceTicket={handleAddMaintenanceTicket}
                 onResolveTicket={handleResolveTicket}
-                onSellCatalogItemToRoom={handleSellCatalogItem}
                 onRestockItem={handleRestockItem}
+                onRecordDirectSale={(itemId) => {
+                  const item = activeProject.catalog.find((c) => c.id === itemId);
+                  if (!item) return;
+                  updateActiveProject((p) => ({
+                    ...p,
+                    catalog: p.catalog.map((c) =>
+                      c.id === itemId
+                        ? { ...c, stockQty: Math.max(0, c.stockQty - 1), soldCount: c.soldCount + 1 }
+                        : c
+                    ),
+                    actionLog: logAction(p, 'inventory', 'Vente directe POS', `${item.name} (${item.unitPrice} ${p.config.currency})`),
+                  }));
+                  trackEvent('item_sold', `Vente directe POS : ${item.name}`, {
+                    revenue: item.unitPrice,
+                    items: 1,
+                  });
+                }}
                 onUpdateCatalog={(catalog: CatalogItem[]) =>
                   updateActiveProject((p) => ({
                     ...p,
                     catalog,
                     actionLog: logAction(p, 'inventory', 'Mise à jour POS / Catalogue', `${catalog.length} articles`),
+                  }))
+                }
+                onChangeCurrency={(currency: CurrencyCode) =>
+                  updateActiveProject((p) => ({
+                    ...p,
+                    config: { ...p.config, currency },
+                    actionLog: logAction(p, 'config', 'Changement de devise (POS)', currency),
                   }))
                 }
               />
