@@ -755,9 +755,9 @@ export function App() {
     : [];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-100 text-slate-900">
-      {/* MEWS-STYLE TOP COMMAND BAR (64px) */}
-      <header className="no-print h-16 bg-white border-b border-slate-200 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-40 shadow-2xs">
+    <div className="min-h-screen flex flex-col mesh-bg text-slate-900">
+      {/* MEWS-STYLE GLASSMORPHIC TOP COMMAND BAR (64px) */}
+      <header className="no-print h-16 bg-white/75 backdrop-blur-xl border-b border-white/60 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-40 shadow-xs">
         {/* Left: Hamburger + Brand + Property Switcher (Mews signature) */}
         <div className="flex items-center gap-3">
           <button
@@ -893,11 +893,11 @@ export function App() {
       </header>
 
       <div className="flex-1 flex min-h-0 relative">
-        {/* MEWS-STYLE COLLAPSIBLE LEFT NAVIGATION RAIL (Sticky + Larger font text-sm) */}
+        {/* MEWS-STYLE GLASSMORPHIC LEFT NAVIGATION RAIL (Sticky + Larger font text-sm) */}
         <aside
           className={`no-print ${
             mobileMenuOpen ? 'fixed inset-y-16 left-0 z-40 flex shadow-2xl w-68' : 'hidden lg:flex lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)]'
-          } ${sidebarCollapsed ? 'lg:w-18' : 'lg:w-68'} bg-slate-900 text-slate-200 flex-col shrink-0 border-r border-slate-800 transition-all`}
+          } ${sidebarCollapsed ? 'lg:w-18' : 'lg:w-68'} bg-slate-950/92 backdrop-blur-2xl text-slate-200 flex-col shrink-0 border-r border-white/10 transition-all`}
         >
           <div className="hidden lg:flex justify-end px-3 pt-2.5">
             <button
@@ -1172,7 +1172,7 @@ export function App() {
       </div>
 
       {/* Mobile Bottom Quick Navigation (Smartphones) */}
-      <nav className="no-print sm:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around py-1.5 text-[10px] font-semibold text-slate-600">
+      <nav className="no-print sm:hidden fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-xl border-t border-white/60 z-30 flex items-center justify-around py-1.5 text-[10px] font-semibold text-slate-600">
         {[
           { id: 'dashboard', label: 'Accueil', icon: LayoutDashboard },
           { id: 'planning', label: 'Timeline', icon: CalendarRange },
