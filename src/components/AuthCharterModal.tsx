@@ -12,6 +12,7 @@ import {
   ArrowRight,
   BedDouble,
   TrendingUp,
+  PlayCircle,
 } from 'lucide-react';
 import type { Language, MemberAccount } from '../types/pms';
 import { OpenHotelPmsLogo } from './OpenHotelPmsLogo';
@@ -21,6 +22,7 @@ interface AuthCharterModalProps {
   lang: Language;
   members: MemberAccount[];
   onLogin: (member: MemberAccount) => void;
+  onLaunchDemo: () => void;
   onRegister: (data: {
     name: string;
     email: string;
@@ -34,6 +36,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
   lang,
   members,
   onLogin,
+  onLaunchDemo,
   onRegister,
 }) => {
   const [tab, setTab] = useState<'login' | 'register'>('login');
@@ -207,6 +210,20 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
           <div className="flex items-center gap-2.5">
             <button
               type="button"
+              onClick={onLaunchDemo}
+              className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-bold text-amber-800 flex items-center gap-1.5 transition"
+            >
+              <PlayCircle className="w-4 h-4 text-amber-600" /> Démo
+            </button>
+            <button
+              type="button"
+              onClick={onLaunchDemo}
+              className="px-6 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-sm font-bold text-amber-900 flex items-center gap-2 shadow-xs transition"
+            >
+              <PlayCircle className="w-4 h-4 text-amber-600" /> Voir la Démo interactive
+            </button>
+            <button
+              type="button"
               onClick={() => scrollToAuth('login')}
               className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 transition"
             >
@@ -246,6 +263,13 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
               className="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 hover:brightness-110 text-sm font-bold text-white shadow-lg shadow-blue-500/25 flex items-center gap-2 transition"
             >
               Démarrer gratuitement <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onLaunchDemo}
+              className="px-6 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-sm font-bold text-amber-900 flex items-center gap-2 shadow-xs transition"
+            >
+              <PlayCircle className="w-4 h-4 text-amber-600" /> Voir la Démo interactive
             </button>
             <button
               type="button"

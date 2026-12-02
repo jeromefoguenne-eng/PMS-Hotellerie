@@ -65,7 +65,7 @@ import {
   saveTelemetry,
 } from './lib/storage';
 import { pullStateFromSupabase, pushStateToSupabase } from './lib/supabaseSync';
-import { buildRooms, createBlankProject } from './data/seedData';
+import { buildRooms, createBlankProject, createCotonouProject } from './data/seedData';
 import { addDays, diffNights, getTodayDateStr } from './lib/format';
 import { hashPassword, validatePasswordStrength } from './lib/security';
 import { PEDAGOGICAL_SCENARIOS } from './data/pedagogyData';
@@ -85,6 +85,7 @@ import { GuestCrmView } from './components/GuestCrmView';
 import { GuestPortalModal } from './components/GuestPortalModal';
 import { WelcomeOnboardingModal } from './components/WelcomeOnboardingModal';
 import { StaffManagementView } from './components/StaffManagementView';
+import { DemoWalkthroughOverlay } from './components/DemoWalkthroughOverlay';
 
 export function App() {
   const [lang, setLang] = useState<Language>('fr');
@@ -99,6 +100,8 @@ export function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showGuestPortal, setShowGuestPortal] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [demoProject, setDemoProject] = useState<HotelProject | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [lastSavedTime, setLastSavedTime] = useState<string>(() =>
     new Date().toTimeString().slice(0, 8)
@@ -149,7 +152,25 @@ export function App() {
   }, [currentMemberId]);
 
   // Projects owned by currentMember + projects shared with currentMember's email as collaborator
-  const currentMember = members.find((m) => m.id === currentMemberId) || null;
+  const realMember = members.find((m) => m.id === currentMemberId) || null;
+  const demoMember: MemberAccount | null = isDemoMode && demoProject
+    ? {
+        id: 'demo-visitor',
+        email: 'demo@openhotelpms.org',
+        passwordHash: '',
+        name: 'Visiteur Démo',
+        organization: 'Hôtel Le Palmier (Exemple)',
+        role: 'member',
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        lastActiveAt: new Date().toISOString(),
+        charterAccepted: true,
+        activeProjectId: demoProject.id,
+        projects: [demoProject],
+      }
+    : null;
+
+  const currentMember = isDemoMode ? demoMember : realMember;
   const sharedProjectsFromOthers = currentMember
     ? members
         .filter((m) => m.id !== currentMember.id)
@@ -213,6 +234,10 @@ export function App() {
 
   const updateActiveProject = (updater: (proj: HotelProject) => HotelProject) => {
     if (!currentMember || !activeProject) return;
+    if (isDemoMode) {
+      setDemoProject((prev) => (prev ? { ...updater(prev), updatedAt: new Date().toISOString() } : prev));
+      return;
+    }
     setMembers((prev) =>
       prev.map((m) => {
         const ownsProj = m.projects.some((p) => p.id === activeProject.id);
@@ -311,6 +336,13 @@ export function App() {
         lang={lang}
         members={members}
         onLogin={handleLogin}
+        onLaunchDemo={() => {
+          const sample = createCotonouProject('demo-hotel-example');
+          sample.name = 'Hôtel Le Palmier — Démo Interactive';
+          setDemoProject(sample);
+          setIsDemoMode(true);
+          setActiveTab('dashboard');
+        }}
         onRegister={handleRegister}
       />
     );
@@ -998,9 +1030,16 @@ export function App() {
           </button>
 
           <button
-            onClick={() => setCurrentMemberId(null)}
+            onClick={() => {
+              if (isDemoMode) {
+                setIsDemoMode(false);
+                setDemoProject(null);
+              } else {
+                setCurrentMemberId(null);
+              }
+            }}
             className="p-1.5 rounded-lg border border-slate-200 hover:bg-red-50 hover:text-red-600 text-slate-600"
-            title={t.logout}
+            title={isDemoMode ? 'Quitter la Démo' : t.logout}
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -1410,6 +1449,18 @@ export function App() {
           );
         })}
       </nav>
+
+      {/* Interactive Demo Walkthrough Overlay (Ghost Cursor + Live Typing per Tab) */}
+      {isDemoMode && (
+        <DemoWalkthroughOverlay
+          activeTab={activeTab}
+          onExitDemo={() => {
+            setIsDemoMode(false);
+            setDemoProject(null);
+            setActiveTab('dashboard');
+          }}
+        />
+      )}
 
       {/* First-Login Welcome Onboarding Guide */}
       {showOnboarding && (
