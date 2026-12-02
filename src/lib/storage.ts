@@ -11,12 +11,18 @@ export interface CloudConfig {
   enabled: boolean;
   supabaseUrl: string;
   supabaseAnonKey: string;
-  googleClientId?: string;
-  appleClientId?: string;
-  facebookAppId?: string;
 }
 
 export function loadCloudConfig(): CloudConfig {
+  const envUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  if (envUrl && envKey) {
+    return {
+      enabled: true,
+      supabaseUrl: envUrl,
+      supabaseAnonKey: envKey,
+    };
+  }
   try {
     const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
     if (raw) return JSON.parse(raw);
@@ -27,9 +33,6 @@ export function loadCloudConfig(): CloudConfig {
     enabled: false,
     supabaseUrl: '',
     supabaseAnonKey: '',
-    googleClientId: '',
-    appleClientId: '',
-    facebookAppId: '',
   };
 }
 
