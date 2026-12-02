@@ -68,7 +68,6 @@ import { pullStateFromSupabase, pushStateToSupabase } from './lib/supabaseSync';
 import { buildRooms, createBlankProject, createCotonouProject } from './data/seedData';
 import { addDays, diffNights, getTodayDateStr } from './lib/format';
 import { hashPassword, validatePasswordStrength } from './lib/security';
-import { handleOAuthReturn } from './lib/oauth';
 import { PEDAGOGICAL_SCENARIOS } from './data/pedagogyData';
 import { OpenHotelPmsLogo } from './components/OpenHotelPmsLogo';
 import { AuthCharterModal } from './components/AuthCharterModal';
@@ -122,7 +121,7 @@ export function App() {
 
   const t = translations[lang];
 
-  // Auto-pull from Supabase + handle OAuth redirect (Google / Apple / Facebook) on mount
+  // Auto-pull from Supabase on mount if configured
   useEffect(() => {
     const cfg = loadCloudConfig();
     if (cfg.enabled) {
@@ -136,23 +135,6 @@ export function App() {
         }
       });
     }
-    handleOAuthReturn(cfg).then((socialUser) => {
-      if (!socialUser) return;
-      const existing = loadMembers().find(
-        (m) => m.email.toLowerCase() === socialUser.email.toLowerCase()
-      );
-      if (existing) {
-        handleLogin(existing);
-      } else {
-        handleRegister({
-          name: socialUser.name,
-          email: socialUser.email,
-          passwordHash: `oauth:${socialUser.provider}:${Date.now()}`,
-          organization: `Hôtel de ${socialUser.name}`,
-          role: 'member',
-        });
-      }
-    });
   }, []);
 
   // Auto-save at instant T + optional Cloud push
