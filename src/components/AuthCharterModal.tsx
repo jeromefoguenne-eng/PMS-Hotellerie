@@ -438,6 +438,9 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
 
       {/* AUTHENTICATION & CHARTER SECTION */}
       <section id="auth-panel" ref={authSectionRef} className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-14 scroll-mt-20">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 text-center mb-6">
+          Créer un compte ou se connecter
+        </h2>
         <div className="glass-card rounded-3xl shadow-2xl overflow-hidden text-slate-900">
           <div className="p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 pb-4 mb-6">
@@ -630,8 +633,8 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
         </div>
       </section>
 
-      <footer className="relative z-10 border-t border-slate-200/80 py-6 text-center text-xs text-slate-500">
-        OpenHotelPMS — Projet Open Source Éducatif & Hôtelier (HECh / Bénin)
+      <footer className="relative z-10 border-t border-slate-200/80 py-6 px-4 text-center text-xs text-slate-500">
+        Application développée dans le cadre du Projet LabDra (HECH Charlemagne - ESMATH Cotonou). Copyright - Jérôme Foguenne
       </footer>
     </div>
   );
