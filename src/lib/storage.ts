@@ -13,26 +13,27 @@ export interface CloudConfig {
   supabaseAnonKey: string;
 }
 
+const DEFAULT_SUPABASE_URL = 'https://bjyqfmtwwynapiutsbky.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqeXFmbXR3d3luYXBpdXRzYmt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMDU5MzcsImV4cCI6MjExMTc4MTkzN30.QecVlZa-upvSxBDV2H850tsrlVc7K-jrCSV7lbq-OXg';
+
 export function loadCloudConfig(): CloudConfig {
-  const envUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-  if (envUrl && envKey) {
-    return {
-      enabled: true,
-      supabaseUrl: envUrl,
-      supabaseAnonKey: envKey,
-    };
-  }
+  const envUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || DEFAULT_SUPABASE_URL;
+  const envKey =
+    (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || DEFAULT_SUPABASE_ANON_KEY;
   try {
     const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw) as CloudConfig;
+      if (parsed.supabaseUrl && parsed.supabaseAnonKey) return parsed;
+    }
   } catch {
     // ignore
   }
   return {
-    enabled: false,
-    supabaseUrl: '',
-    supabaseAnonKey: '',
+    enabled: true,
+    supabaseUrl: envUrl,
+    supabaseAnonKey: envKey,
   };
 }
 
