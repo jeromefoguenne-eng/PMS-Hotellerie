@@ -563,6 +563,29 @@ export const AdminSpaceView: React.FC<AdminSpaceViewProps> = ({
             onChange={(e) => setCloudCfg({ ...cloudCfg, supabaseAnonKey: e.target.value })}
             className="w-full px-3 py-2 border rounded-lg"
           />
+          <div className="pt-2 border-t border-slate-100 space-y-2">
+            <div className="font-bold text-slate-700">Connexion Sociale OAuth (Optionnel)</div>
+            <input
+              placeholder="Google OAuth Client ID (xxx.apps.googleusercontent.com)"
+              value={cloudCfg.googleClientId || ''}
+              onChange={(e) => setCloudCfg({ ...cloudCfg, googleClientId: e.target.value })}
+              className="w-full px-3 py-1.5 border rounded-lg"
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                placeholder="Apple Services ID"
+                value={cloudCfg.appleClientId || ''}
+                onChange={(e) => setCloudCfg({ ...cloudCfg, appleClientId: e.target.value })}
+                className="w-full px-3 py-1.5 border rounded-lg"
+              />
+              <input
+                placeholder="Facebook App ID"
+                value={cloudCfg.facebookAppId || ''}
+                onChange={(e) => setCloudCfg({ ...cloudCfg, facebookAppId: e.target.value })}
+                className="w-full px-3 py-1.5 border rounded-lg"
+              />
+            </div>
+          </div>
           <div className="flex items-center justify-between pt-1">
             <label className="flex items-center gap-2 font-medium">
               <input

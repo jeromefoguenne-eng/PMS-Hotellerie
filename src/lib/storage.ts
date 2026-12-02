@@ -11,6 +11,9 @@ export interface CloudConfig {
   enabled: boolean;
   supabaseUrl: string;
   supabaseAnonKey: string;
+  googleClientId?: string;
+  appleClientId?: string;
+  facebookAppId?: string;
 }
 
 export function loadCloudConfig(): CloudConfig {
@@ -20,7 +23,14 @@ export function loadCloudConfig(): CloudConfig {
   } catch {
     // ignore
   }
-  return { enabled: false, supabaseUrl: '', supabaseAnonKey: '' };
+  return {
+    enabled: false,
+    supabaseUrl: '',
+    supabaseAnonKey: '',
+    googleClientId: '',
+    appleClientId: '',
+    facebookAppId: '',
+  };
 }
 
 export function saveCloudConfig(cfg: CloudConfig): void {
