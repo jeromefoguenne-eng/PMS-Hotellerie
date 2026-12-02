@@ -39,10 +39,10 @@ export const ConfiguratorProjectsView: React.FC<ConfiguratorProjectsViewProps> =
   const [cfg, setCfg] = useState<HotelConfig>(project.config);
   const [savedToast, setSavedToast] = useState(false);
 
-  // Pre-launch Wizard modal for creating a new project
-  const [showWizard, setShowWizard] = useState(false);
+  // Pre-launch Wizard modal for creating a new project (auto-opens if project needsSetup)
+  const [showWizard, setShowWizard] = useState(Boolean(project.needsSetup));
   const [wizStep, setWizStep] = useState<1 | 2 | 3>(1);
-  const [wizName, setWizName] = useState('');
+  const [wizName, setWizName] = useState(project.needsSetup ? project.config.hotelName : '');
   const [wizCity, setWizCity] = useState('Cotonou');
   const [wizCountry, setWizCountry] = useState('Bénin');
   const [wizCurrency, setWizCurrency] = useState<CurrencyCode>('FCFA');
@@ -99,6 +99,7 @@ export const ConfiguratorProjectsView: React.FC<ConfiguratorProjectsViewProps> =
         inventory: true,
         onlineCheckIn: true,
       },
+      packages: [],
       billing: {
         ...project.config.billing,
         vatRate: wizVat,

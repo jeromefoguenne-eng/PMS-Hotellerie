@@ -65,7 +65,7 @@ import {
   saveTelemetry,
 } from './lib/storage';
 import { pullStateFromSupabase, pushStateToSupabase } from './lib/supabaseSync';
-import { buildRooms, createCotonouProject } from './data/seedData';
+import { buildRooms, createBlankProject } from './data/seedData';
 import { addDays, diffNights, getTodayDateStr } from './lib/format';
 import { hashPassword, validatePasswordStrength } from './lib/security';
 import { PEDAGOGICAL_SCENARIOS } from './data/pedagogyData';
@@ -265,9 +265,12 @@ export function App() {
     organization: string;
     role: 'member' | 'teacher';
   }) => {
-    const newProj = createCotonouProject(`proj-${Date.now()}`);
-    newProj.name = `${data.organization} — Mon Hôtel`;
-    newProj.config.hotelName = data.organization;
+    const newProj = createBlankProject(
+      `proj-${Date.now()}`,
+      data.organization,
+      data.name,
+      data.email
+    );
     const newMember: MemberAccount = {
       id: `mem-${Date.now()}`,
       email: data.email,
@@ -285,6 +288,7 @@ export function App() {
     };
     setMembers((prev) => [...prev, newMember]);
     setCurrentMemberId(newMember.id);
+    setActiveTab('projects');
     setShowOnboarding(true);
     const updated = appendTelemetry({
       memberId: newMember.id,
@@ -596,9 +600,14 @@ export function App() {
     config: HotelConfig,
     roomBreakdown?: Partial<Record<RoomType, number>>
   ) => {
-    const np = createCotonouProject(`proj-${Date.now()}`);
-    np.name = config.hotelName;
-    np.config = config;
+    const np = createBlankProject(
+      `proj-${Date.now()}`,
+      config.hotelName,
+      currentMember.name,
+      currentMember.email
+    );
+    np.needsSetup = false;
+    np.config = { ...config, packages: [] };
 
     if (roomBreakdown && Object.values(roomBreakdown).some((n) => (n || 0) > 0)) {
       const built: Room[] = [];
@@ -654,9 +663,11 @@ export function App() {
       },
     ];
     setMembers((prev) =>
-      prev.map((m) =>
-        m.id === currentMember.id ? { ...m, projects: [np, ...m.projects], activeProjectId: np.id } : m
-      )
+      prev.map((m) => {
+        if (m.id !== currentMember.id) return m;
+        const cleaned = m.projects.filter((p) => !p.needsSetup);
+        return { ...m, projects: [np, ...cleaned], activeProjectId: np.id };
+      })
     );
     trackEvent('project_created', `Nouvel hôtel configuré : ${config.hotelName} (${np.rooms.length} ch.)`);
   };
@@ -693,9 +704,12 @@ export function App() {
         if (m.id !== currentMember.id) return m;
         const remaining = m.projects.filter((p) => p.id !== projectId);
         if (remaining.length === 0) {
-          const fallback = createCotonouProject(`proj-${Date.now()}`);
-          fallback.name = 'Nouvel Hôtel';
-          fallback.config.hotelName = 'Nouvel Hôtel';
+          const fallback = createBlankProject(
+            `proj-${Date.now()}`,
+            'Nouvel Hôtel',
+            currentMember.name,
+            currentMember.email
+          );
           return {
             ...m,
             projects: [fallback],
@@ -712,8 +726,12 @@ export function App() {
   };
 
   const handleResetCurrentProject = () => {
-    const fresh = createCotonouProject(activeProject.id);
-    fresh.name = activeProject.name;
+    const fresh = createBlankProject(
+      activeProject.id,
+      activeProject.name,
+      currentMember.name,
+      currentMember.email
+    );
     updateActiveProject(() => fresh);
   };
 

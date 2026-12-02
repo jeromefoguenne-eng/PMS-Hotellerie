@@ -304,6 +304,7 @@ export interface HotelProject {
   collaborators?: ProjectCollaborator[];
   staff?: StaffMember[];
   actionLog?: ProjectActionLog[];
+  needsSetup?: boolean;
 }
 
 export interface TelemetryEvent {

@@ -66,6 +66,93 @@ export function buildRooms(totalRooms: number, floors: number, currency: Currenc
   return rooms;
 }
 
+export function createBlankProject(
+  id: string,
+  hotelName: string,
+  ownerName?: string,
+  ownerEmail?: string
+): HotelProject {
+  const today = getTodayDateStr();
+  return {
+    id,
+    name: hotelName,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    simulatedDate: today,
+    simulatedTime: '09:00',
+    season: 'mid',
+    needsSetup: true,
+    config: {
+      hotelName,
+      categoryStars: 3,
+      city: '',
+      country: '',
+      currency: 'EUR',
+      floors: 1,
+      totalRooms: 0,
+      modules: {
+        roomService: false,
+        barAndFood: false,
+        minibar: false,
+        housekeepingMode: 'optional_guest_choice',
+        breakfastIncluded: false,
+        onlineCheckIn: false,
+        spa: false,
+        parking: false,
+        inventory: true,
+        pedagogicalMode: true,
+      },
+      billing: {
+        vatRate: 20,
+        cityTaxPerNight: 0,
+        serviceChargeRate: 0,
+        cancellationPolicy: '24h',
+        allowSplitBilling: true,
+        allowGroupBilling: true,
+        allowDiscountsAndCredits: true,
+        acceptedPayments: ['cash', 'card'],
+      },
+      ratePlans: [
+        { id: 'rp-public', name: 'Tarif Standard', multiplier: 1.0, description: 'Tarif de base' },
+      ],
+      activeChannels: ['Direct', 'Téléphone', 'OTA'],
+      customAmenities: ['Douche', 'Baignoire', 'Salle de bain privée', 'Coffre-fort', 'Climatisation', 'Wi-Fi', 'Balcon'],
+      packages: [],
+    },
+    rooms: [],
+    guests: [],
+    reservations: [],
+    folios: [],
+    catalog: [],
+    maintenanceTickets: [],
+    lostAndFound: [],
+    nightAudits: [],
+    pedagogy: {
+      mode: 'live',
+      currentLevel: 1,
+      score: 0,
+      badges: [],
+      completedScenarios: [],
+      quizScores: {},
+    },
+    collaborators: [],
+    staff: [],
+    actionLog: ownerName
+      ? [
+          {
+            id: `act-${Date.now()}`,
+            timestamp: new Date().toISOString(),
+            actorName: ownerName,
+            actorEmail: ownerEmail || '',
+            category: 'config',
+            action: 'Création espace vierge',
+            details: `${hotelName} — En attente de paramétrage initial`,
+          },
+        ]
+      : [],
+  };
+}
+
 export function createCotonouProject(id = 'proj-cotonou-1'): HotelProject {
   const today = getTodayDateStr();
   const rooms = buildRooms(12, 2, 'FCFA');
