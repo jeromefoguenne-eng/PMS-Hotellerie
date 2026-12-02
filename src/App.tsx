@@ -988,11 +988,17 @@ export function App() {
           </button>
 
           <div
-            className="hidden xl:flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 font-medium text-[11px]"
-            title="Sauvegarde automatique à l'instant T"
+            className={`hidden xl:flex items-center gap-1 px-2 py-1 rounded-md font-medium text-[11px] ${
+              cloudSynced ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
+            }`}
+            title={
+              cloudSynced
+                ? 'Synchronisé en ligne sur Supabase (multi-appareils)'
+                : 'Sauvegarde locale sur cet appareil uniquement — Activez Supabase pour le multi-appareils'
+            }
           >
             {cloudSynced ? <Cloud className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3" />}
-            <span>{lastSavedTime}</span>
+            <span>{cloudSynced ? `Cloud ✓ ${lastSavedTime}` : `Local ${lastSavedTime}`}</span>
           </div>
 
           <button
