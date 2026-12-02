@@ -49,7 +49,16 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
   const [error, setError] = useState('');
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockoutSeconds, setLockoutSeconds] = useState(0);
+  const [animStep, setAnimStep] = useState(1);
   const authSectionRef = useRef<HTMLDivElement>(null);
+
+  // Looping live Timeline reservation animation on Landing Page
+  useEffect(() => {
+    const iv = setInterval(() => {
+      setAnimStep((prev) => (prev >= 4 ? 0 : prev + 1));
+    }, 1500);
+    return () => clearInterval(iv);
+  }, []);
 
   useEffect(() => {
     if (lockoutSeconds <= 0) return;
@@ -145,38 +154,38 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
   const features = [
     {
       icon: CalendarRange,
-      title: 'Planning & Timeline Interactive',
-      desc: 'Catégories pliables, disponibilités en temps réel, glisser-déposer des chambres et panneau latéral de gestion.',
+      title: 'Timeline Interactive & Réservations',
+      desc: 'Catégories pliables (Simple, Double, Triple, Silver, Gold, Suite), disponibilités par jour, glisser-déposer des chambres et liste d’attente.',
       accent: 'from-blue-600 to-cyan-500',
     },
     {
       icon: Users,
-      title: 'CRM Clients & Check-in en ligne',
-      desc: 'Fiches personnelles complètes, préférences, allergies, suivi des plaintes/retours positifs et portail client.',
+      title: 'CRM Clients & Portail Check-in',
+      desc: 'Fiches personnelles complètes, statuts de fidélité, préférences, allergies et journal des expériences vécues (plaintes ou avis positifs).',
       accent: 'from-emerald-500 to-teal-500',
     },
     {
       icon: Receipt,
-      title: 'Facturation Scindée & PDF',
-      desc: 'Séparation Client / Entreprise, TVA et taxe de séjour configurables, factures imprimables PDF et Night Audit.',
+      title: 'Facturation Scindée, PDF & Night Audit',
+      desc: 'Séparation Client / Entreprise, TVA et taxe de séjour paramétrables, factures imprimables PDF et clôture de journée (+1J).',
       accent: 'from-violet-600 to-fuchsia-500',
     },
     {
       icon: Sliders,
-      title: '100 % Modulaire par Hôtel',
-      desc: 'Configurez devise, chambres, lits, équipements, carte Bar/Room Service, formules Petit-déj/Spa et ménage au choix.',
+      title: 'Housekeeping & POS 100 % sur mesure',
+      desc: 'Statuts chambres (Libre, Occupée, Hors service), choix de la gouvernante, devises EUR/FCFA et catalogue POS libre (Bar, Spa, Massage, Soins).',
       accent: 'from-sky-500 to-indigo-500',
     },
     {
       icon: BarChart2,
-      title: 'Gestion du Personnel (Accès paramétrables)',
-      desc: 'Inscrivez vos employés (réception, gouvernance, spa, comptabilité), attribuez des accès sur mesure par module et suivez chaque action.',
+      title: 'Gestion du Personnel & Historique Actions',
+      desc: 'Inscrivez vos employés, paramétrez précisément leurs accès par module et tracez chaque action effectuée sur l’hôtel.',
       accent: 'from-amber-500 to-orange-500',
     },
     {
       icon: GraduationCap,
-      title: 'Simulateur Pédagogique (1–6)',
-      desc: '20 scénarios guidés, quiz corrigés, horloge simulée et mode Examen conçu pour les écoles hôtelières.',
+      title: 'Statistiques & Parcours Pédagogique (1–6)',
+      desc: 'Graphiques par jour, semaine, mois, année ou total, 20 scénarios guidés, quiz corrigés et mode Examen pour les écoles hôtelières.',
       accent: 'from-rose-500 to-pink-500',
     },
   ];
@@ -196,11 +205,11 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
           <OpenHotelPmsLogo size="md" />
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+            <button type="button" onClick={() => scrollToSection('presentation')} className="hover:text-blue-600 transition cursor-pointer">
+              Présentation
+            </button>
             <button type="button" onClick={() => scrollToSection('features')} className="hover:text-blue-600 transition cursor-pointer">
               Fonctionnalités
-            </button>
-            <button type="button" onClick={() => scrollToSection('showcase')} className="hover:text-blue-600 transition cursor-pointer">
-              Aperçu
             </button>
             <button type="button" onClick={() => scrollToSection('auth-panel')} className="hover:text-blue-600 transition cursor-pointer">
               Accès Membre
@@ -296,7 +305,7 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
           </div>
         </div>
 
-        {/* Illustrated Bright Glassmorphic PMS Mockup Preview */}
+        {/* Animated Live Timeline Mockup Preview */}
         <div id="showcase" className="lg:col-span-6 scroll-mt-20">
           <div className="glass-card rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200/80 pb-3">
@@ -305,69 +314,96 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                 <span className="ml-2 text-xs font-bold text-slate-700">
-                  Planning • Hôtel Le Palmier
+                  Planning en direct • Hôtel Le Palmier
                 </span>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">
-                TEMPS RÉEL
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+                ANIMATION LIVE
               </span>
             </div>
 
-            {/* Mini KPIs */}
+            {/* Dynamic KPIs reacting to animated bookings */}
             <div className="grid grid-cols-3 gap-2.5 text-xs">
               <div className="p-3 rounded-xl bg-blue-50/80 border border-blue-100">
                 <div className="text-slate-600 font-medium flex items-center justify-between">
                   <span>Occupation</span>
                   <BedDouble className="w-3.5 h-3.5 text-blue-600" />
                 </div>
-                <div className="text-lg font-extrabold text-blue-700 mt-1">82%</div>
+                <div className="text-lg font-extrabold text-blue-700 mt-1 tabular-nums transition-all">
+                  {animStep === 0 ? '25%' : animStep === 1 ? '45%' : animStep === 2 ? '64%' : animStep === 3 ? '78%' : '92%'}
+                </div>
               </div>
               <div className="p-3 rounded-xl bg-emerald-50/80 border border-emerald-100">
                 <div className="text-slate-600 font-medium flex items-center justify-between">
                   <span>ADR</span>
                   <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
                 </div>
-                <div className="text-lg font-extrabold text-emerald-700 mt-1">65 000 F</div>
+                <div className="text-lg font-extrabold text-emerald-700 mt-1 tabular-nums">65 000 F</div>
               </div>
               <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-100">
-                <div className="text-slate-600 font-medium">Arrivées</div>
-                <div className="text-lg font-extrabold text-amber-700 mt-1">12</div>
+                <div className="text-slate-600 font-medium">Réservations</div>
+                <div className="text-lg font-extrabold text-amber-700 mt-1 tabular-nums transition-all">
+                  +{animStep}
+                </div>
               </div>
             </div>
 
-            {/* Mini Illustrated Timeline */}
-            <div className="rounded-xl bg-white/90 border border-slate-200 p-3 space-y-2 text-[11px]">
+            {/* Animated Timeline Rows */}
+            <div className="rounded-xl bg-white/90 border border-slate-200 p-3 space-y-2 text-[11px] overflow-hidden">
               <div className="grid grid-cols-6 text-slate-500 font-bold pb-1 border-b border-slate-100">
                 <span>Chambre</span>
-                <span className="text-center">25/11</span>
-                <span className="text-center">26/11</span>
-                <span className="text-center">27/11</span>
-                <span className="text-center">28/11</span>
-                <span className="text-center">29/11</span>
+                <span className="text-center">J1</span>
+                <span className="text-center">J2</span>
+                <span className="text-center">J3</span>
+                <span className="text-center">J4</span>
+                <span className="text-center">J5</span>
               </div>
-              <div className="grid grid-cols-6 items-center gap-1 py-1">
+
+              <div className="grid grid-cols-6 items-center gap-1 py-1 min-h-[28px]">
                 <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" /> 101 Std
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" /> 101 Dbl
                 </span>
-                <div className="col-span-3 px-2 py-1 rounded-md bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold truncate">
-                  Kofi Mensah (Corporate)
+                <div
+                  className={`col-span-3 px-2 py-1 rounded-md bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-semibold truncate transition-all duration-500 ${
+                    animStep >= 1 ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'
+                  }`}
+                >
+                  + Kofi Mensah (Corporate)
                 </div>
               </div>
-              <div className="grid grid-cols-6 items-center gap-1 py-1">
+
+              <div className="grid grid-cols-6 items-center gap-1 py-1 min-h-[28px]">
                 <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-blue-500" /> 102 Dlx
+                  <span className="w-2 h-2 rounded-full bg-blue-500" /> 102 Gold
                 </span>
                 <div />
-                <div className="col-span-4 px-2 py-1 rounded-md bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold truncate">
-                  Sarah Jenkins (Suite VIP)
+                <div
+                  className={`col-span-4 px-2 py-1 rounded-md bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold truncate transition-all duration-500 ${
+                    animStep >= 2 ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'
+                  }`}
+                >
+                  + Sarah Jenkins (VIP Gold)
                 </div>
               </div>
-              <div className="grid grid-cols-6 items-center gap-1 py-1">
+
+              <div className="grid grid-cols-6 items-center gap-1 py-1 min-h-[28px]">
                 <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-amber-500" /> 103 Sup
+                  <span className="w-2 h-2 rounded-full bg-amber-500" /> 103 Trp
                 </span>
-                <div className="col-span-2 px-2 py-1 rounded-md bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold truncate">
-                  Séminaire UEMOA
+                <div
+                  className={`col-span-2 px-2 py-1 rounded-md bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold truncate transition-all duration-500 ${
+                    animStep >= 3 ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'
+                  }`}
+                >
+                  + Séminaire UEMOA
+                </div>
+                <div
+                  className={`col-span-3 px-2 py-1 rounded-md bg-gradient-to-r from-indigo-600 to-violet-500 text-white font-semibold truncate transition-all duration-500 ${
+                    animStep >= 4 ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'
+                  }`}
+                >
+                  + Aïcha Diallo
                 </div>
               </div>
             </div>
@@ -375,35 +411,51 @@ export const AuthCharterModal: React.FC<AuthCharterModalProps> = ({
         </div>
       </section>
 
-      {/* FEATURES BENTO GRID */}
-      <section id="features" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-14 scroll-mt-20">
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+      {/* FULL-WIDTH PRESENTATION & FEATURES SECTION */}
+      <section id="presentation" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-10 scroll-mt-20 space-y-10">
+        {/* Full-Width Presentation Card */}
+        <div className="glass-card rounded-3xl p-6 sm:p-10 shadow-lg border border-slate-200/90 space-y-4">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-            Tout l’écosystème hôtelier dans une interface fluide
+            Présentation d’OpenHotelPMS
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Une prise en main immédiate pour la gestion quotidienne des établissements comme pour l’apprentissage en salle de cours.
+          <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+            <strong>OpenHotelPMS</strong> est une plateforme de gestion hôtelière (<em>Property Management System</em>) open source, gratuite et entièrement modulable, pensée aussi bien pour les <strong>petits hôtels, auberges et résidences</strong> que pour les <strong>écoles et formations en gestion hôtelière</strong>. Chaque établissement démarre sur un espace vierge et personnalise librement sa devise, ses catégories de chambres (Simple, Double, Triple, Silver, Gold, Suite), ses services (Room Service, Bar, Spa, Ménage) et sa fiscalité.
+          </p>
+          <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+            Conçue avec une interface claire, fluide et responsive (PC, tablette et smartphone), l’application centralise toutes les opérations quotidiennes — planning interactif, check-in/out, facturation scindée avec export PDF, CRM clients, gouvernante, POS/stocks, gestion du personnel à accès paramétrables et statistiques graphiques — tout en offrant un parcours pédagogique complet en 6 niveaux et 20 scénarios pratiques.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {features.map((f) => {
-            const Icon = f.icon;
-            return (
-              <div
-                key={f.title}
-                className="glass-card rounded-2xl p-6 hover:shadow-lg hover:-translate-y-0.5 transition group"
-              >
+        {/* Features Bento Grid inside Presentation */}
+        <div id="features" className="scroll-mt-20">
+          <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+              L’ensemble des fonctionnalités à votre portée
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600">
+              Tout ce dont vous avez besoin pour piloter un établissement hôtelier ou animer vos cours pratiques.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {features.map((f) => {
+              const Icon = f.icon;
+              return (
                 <div
-                  className={`w-11 h-11 rounded-xl bg-gradient-to-br ${f.accent} flex items-center justify-center text-white shadow-md mb-4 group-hover:scale-105 transition`}
+                  key={f.title}
+                  className="glass-card rounded-2xl p-6 hover:shadow-lg hover:-translate-y-0.5 transition group"
                 >
-                  <Icon className="w-5 h-5" />
+                  <div
+                    className={`w-11 h-11 rounded-xl bg-gradient-to-br ${f.accent} flex items-center justify-center text-white shadow-md mb-4 group-hover:scale-105 transition`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h4 className="text-base font-bold text-slate-900 mb-2">{f.title}</h4>
+                  <p className="text-xs text-slate-600 leading-relaxed">{f.desc}</p>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 mb-2">{f.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{f.desc}</p>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 
